@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Sir Enjoy monogram">
+  <rect width="64" height="64" rx="14" fill="#1A120E"/>
+  <rect x="1.5" y="1.5" width="61" height="61" rx="12.5" fill="none" stroke="#A88462" stroke-opacity="0.55" stroke-width="2"/>
+  <text x="32" y="42.5" font-family="Georgia, 'Times New Roman', serif" font-size="28" font-weight="600" letter-spacing="1" fill="#D5C4AE" text-anchor="middle">SE</text>
+</svg>
