@@ -21,6 +21,7 @@
 @layer base {
   html {
     scroll-behavior: smooth;
+    overflow-x: clip;
     /* Keep the scrollbar gutter when overlays lock body scroll, so fixed
        UI does not shift sideways on platforms with classic scrollbars. */
     scrollbar-gutter: stable;
