@@ -15,7 +15,7 @@ export const contact = {
   /** Placeholder address on the reserved .example TLD — impossible to be a real inbox. */
   email: "connect@sir-enjoy.example",
   emailSubject: "Professional enquiry — Sir Enjoy portfolio",
-  note: "Placeholder contact details shown for the concept demo. A contact form is intentionally omitted: real message submission would require an external form service or backend, which this frontend-only build does not include.",
+  note: "Placeholder contact details shown for this concept demo. Use the enquiry form to send a private message through the portfolio contact system.",
 };
 
 export const socials: SocialLink[] = [

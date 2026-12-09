@@ -21,10 +21,16 @@ interface SmartImageProps {
  * because the descriptions are written to stand in for the picture.
  */
 export function SmartImage({ src, alt, className, eager = false }: SmartImageProps) {
-  const [failed, setFailed] = useState(false);
-  const [placeholderFailed, setPlaceholderFailed] = useState(false);
+  return <SmartImageSource key={src} src={src} alt={alt} className={className} eager={eager} />;
+}
 
-  if (failed && placeholderFailed) {
+function SmartImageSource({ src, alt, className, eager }: SmartImageProps) {
+  const [image, setImage] = useState({
+    showingFallback: src.trim().length === 0,
+    fallbackFailed: false,
+  });
+
+  if (image.fallbackFailed) {
     return (
       <div
         role="img"
@@ -38,9 +44,15 @@ export function SmartImage({ src, alt, className, eager = false }: SmartImagePro
 
   return (
     <img
-      src={failed ? PLACEHOLDER_SRC : src}
+      src={image.showingFallback ? PLACEHOLDER_SRC : src}
       alt={alt}
-      onError={() => (failed ? setPlaceholderFailed(true) : setFailed(true))}
+      onError={() => {
+        setImage((current) => {
+          return current.showingFallback
+            ? { ...current, fallbackFailed: true }
+            : { ...current, showingFallback: true };
+        });
+      }}
       loading={eager ? "eager" : "lazy"}
       fetchPriority={eager ? "high" : undefined}
       decoding="async"

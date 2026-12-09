@@ -1,5 +1,5 @@
 import { Compass, Gem, Landmark, Quote, Users } from "lucide-react";
-import { profile } from "../../data/profile";
+import { usePortfolio } from "../../content/PortfolioProvider";
 import { SectionHeading } from "../../components/SectionHeading/SectionHeading";
 import { Reveal } from "../../components/Reveal/Reveal";
 import { SmartImage } from "../../components/ui/SmartImage";
@@ -8,6 +8,8 @@ import { DemoTag } from "../../components/ui/DemoTag";
 const valueIcons = [Compass, Users, Gem, Landmark];
 
 export function About() {
+  const { content } = usePortfolio();
+  const { profile } = content;
   return (
     <section id="about" aria-label="About" className="relative py-24 md:py-36">
       <div className="site-container grid gap-14 lg:grid-cols-12 lg:gap-16">
@@ -25,8 +27,8 @@ export function About() {
               />
               <div className="relative overflow-hidden rounded-[24px] border border-sand/10">
                 <SmartImage
-                  src="/images/about-portrait.jpg"
-                  alt="Demo portrait: stock photograph of an executive wearing glasses and a navy blazer, used as a temporary stand-in for Sir Enjoy"
+                  src={profile.portraitUrl}
+                  alt={profile.portraitAlt}
                   className="aspect-[5/6] w-full object-cover"
                 />
                 <div
@@ -34,9 +36,11 @@ export function About() {
                   className="absolute inset-0 bg-gradient-to-t from-espresso/70 via-transparent to-transparent"
                 />
               </div>
-              <p className="mt-4 text-[10px] font-bold tracking-[0.2em] text-charcoal uppercase">
-                Demo portrait — stock photography, not Sir Enjoy
-              </p>
+              {content.settings.demoBannerEnabled && (
+                <p className="mt-4 text-[10px] font-bold tracking-[0.2em] text-charcoal uppercase">
+                  Demo portrait — stock photography, not Sir Enjoy
+                </p>
+              )}
             </Reveal>
           </div>
         </div>
@@ -66,7 +70,7 @@ export function About() {
                 {profile.philosophy}
               </p>
               <footer className="mt-4 text-xs font-bold tracking-[0.24em] text-bronze uppercase">
-                {profile.name} — placeholder philosophy
+                {profile.name}{content.settings.demoBannerEnabled ? " — placeholder philosophy" : ""}
               </footer>
             </blockquote>
           </Reveal>
@@ -137,14 +141,16 @@ export function About() {
             </ol>
           </div>
 
-          <Reveal className="mt-12">
-            <DemoTag label="Demo copy" />
-            <p className="mt-3 text-xs leading-relaxed text-charcoal">
-              Biography, philosophy, values and approach are placeholder copy
-              prepared for this concept presentation. Nothing here states a
-              verified fact about Sir Enjoy.
-            </p>
-          </Reveal>
+          {content.settings.demoBannerEnabled && (
+            <Reveal className="mt-12">
+              <DemoTag label="Demo copy" />
+              <p className="mt-3 text-xs leading-relaxed text-charcoal">
+                Biography, philosophy, values and approach are placeholder copy
+                prepared for this concept presentation. Nothing here states a
+                verified fact about Sir Enjoy.
+              </p>
+            </Reveal>
+          )}
         </div>
       </div>
     </section>

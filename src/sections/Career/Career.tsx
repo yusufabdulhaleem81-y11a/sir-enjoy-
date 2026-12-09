@@ -1,7 +1,7 @@
 import { useRef } from "react";
 import { motion, useScroll, useSpring } from "motion/react";
 import { Check } from "lucide-react";
-import { careerMilestones } from "../../data/career";
+import { usePortfolio } from "../../content/PortfolioProvider";
 import { SectionHeading } from "../../components/SectionHeading/SectionHeading";
 import { Reveal } from "../../components/Reveal/Reveal";
 import { DemoTag } from "../../components/ui/DemoTag";
@@ -13,6 +13,9 @@ import { SmartImage } from "../../components/ui/SmartImage";
  * All entries are clearly labelled demo entries.
  */
 export function Career() {
+  const { content } = usePortfolio();
+  const careerMilestones = content.career;
+  const isDemo = content.settings.demoBannerEnabled;
   const listRef = useRef<HTMLOListElement>(null);
   const { scrollYProgress } = useScroll({
     target: listRef,
@@ -30,7 +33,9 @@ export function Career() {
         <SectionHeading
           eyebrow="Career Journey"
           lines={["A path defined", "by building."]}
-          description="Milestones, positions and organisations across the professional journey. The timeline below demonstrates the presentation style — every entry is a labelled placeholder."
+          description={isDemo
+            ? "Milestones, positions and organisations across the professional journey. The timeline below demonstrates the presentation style — every entry is a labelled placeholder."
+            : "Milestones, positions and organisations across the professional journey."}
         />
 
         <div className="relative mt-16 md:mt-24">
@@ -74,7 +79,7 @@ export function Career() {
                         />
                       </div>
                     )}
-                    <DemoTag />
+                    {isDemo && <DemoTag />}
                     <p className="mt-4 text-xs font-bold tracking-[0.24em] text-bronze uppercase">
                       {item.period}
                     </p>
@@ -109,13 +114,15 @@ export function Career() {
           </ol>
         </div>
 
-        <Reveal className="mt-16 max-w-xl">
-          <p className="text-xs leading-relaxed text-charcoal">
-            All timeline entries are demo placeholders. No verified employment
-            history is shown; real milestones will be added after Sir Enjoy
-            approves the concept.
-          </p>
-        </Reveal>
+        {isDemo && (
+          <Reveal className="mt-16 max-w-xl">
+            <p className="text-xs leading-relaxed text-charcoal">
+              All timeline entries are demo placeholders. No verified employment
+              history is shown; real milestones will be added after Sir Enjoy
+              approves the concept.
+            </p>
+          </Reveal>
+        )}
       </div>
     </section>
   );

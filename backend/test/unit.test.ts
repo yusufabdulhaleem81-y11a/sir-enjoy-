@@ -1,0 +1,97 @@
+import assert from "node:assert/strict";
+import { describe, it } from "node:test";
+import { loadConfig } from "../src/config.js";
+import { enquiryInput, siteSettingsInput } from "../src/validation.js";
+import { validateImageBuffer } from "../src/storage.js";
+
+const developmentConfig = loadConfig({
+  NODE_ENV: "test",
+  DATABASE_URL: "postgres://localhost/sir_enjoy_test",
+  COOKIE_SECURE: "false",
+  UPLOAD_MAX_MB: "1",
+});
+
+describe("environment configuration", () => {
+  it("requires secure cookies and a strong password cost in production", () => {
+    assert.throws(() => loadConfig({
+      NODE_ENV: "production",
+      DATABASE_URL: "postgres://localhost/sir_enjoy",
+      PASSWORD_COST: "8",
+      COOKIE_SECURE: "false",
+    }), /COOKIE_SECURE must be true|PASSWORD_COST must be at least 10/);
+  });
+
+  it("accepts a secure production configuration", () => {
+    const config = loadConfig({
+      NODE_ENV: "production",
+      DATABASE_URL: "postgres://localhost/sir_enjoy",
+      COOKIE_SECURE: "true",
+      COOKIE_SAME_SITE: "none",
+      PASSWORD_COST: "12",
+    });
+    assert.equal(config.cookie.secure, true);
+    assert.equal(config.isProduction, true);
+  });
+});
+
+describe("public input validation", () => {
+  it("accepts valid enquiries and rejects short messages and HTML", () => {
+    const valid = enquiryInput.safeParse({
+      fullName: "Ada Example",
+      email: "ada@example.com",
+      organisation: "",
+      website: "",
+      enquiryType: "Speaking",
+      subject: "Invitation",
+      message: "Please share more information about a speaking engagement.",
+      _company: "",
+    });
+    assert.equal(valid.success, true);
+
+    const invalid = enquiryInput.safeParse({
+      fullName: "Ada Example",
+      email: "ada@example.com",
+      enquiryType: "Speaking",
+      subject: "Invitation",
+      message: "<script>x</script>",
+    });
+    assert.equal(invalid.success, false);
+  });
+
+  it("requires all eight public-section toggles", () => {
+    const valid = {
+      seoTitle: "Portfolio",
+      seoDescription: "Professional portfolio",
+      sections: {
+        home: true,
+        about: true,
+        career: true,
+        ventures: true,
+        achievements: true,
+        media: true,
+        contact: true,
+        footer: true,
+      },
+      demoBannerEnabled: true,
+      demoBannerText: "Concept demo",
+    };
+    assert.equal(siteSettingsInput.safeParse(valid).success, true);
+    assert.equal(siteSettingsInput.safeParse({
+      ...valid,
+      sections: { ...valid.sections, contact: undefined },
+    }).success, false);
+  });
+});
+
+describe("image validation", () => {
+  it("rejects mismatched mime types and files above the configured limit", () => {
+    assert.throws(
+      () => validateImageBuffer(developmentConfig, "image/png", Buffer.from([0xff, 0xd8, 0xff])),
+      /contents do not match/,
+    );
+    assert.throws(
+      () => validateImageBuffer(developmentConfig, "image/jpeg", Buffer.alloc(1024 * 1024 + 1)),
+      /between 1 byte and 1 MB/,
+    );
+  });
+});

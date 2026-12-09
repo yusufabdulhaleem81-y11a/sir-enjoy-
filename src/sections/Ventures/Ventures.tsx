@@ -1,11 +1,14 @@
 import { ArrowUpRight } from "lucide-react";
-import { ventures } from "../../data/ventures";
+import { usePortfolio } from "../../content/PortfolioProvider";
 import { SectionHeading } from "../../components/SectionHeading/SectionHeading";
 import { Reveal } from "../../components/Reveal/Reveal";
 import { DemoTag } from "../../components/ui/DemoTag";
 import { SmartImage } from "../../components/ui/SmartImage";
 
 export function Ventures() {
+  const { content } = usePortfolio();
+  const ventures = content.ventures;
+  const isDemo = content.settings.demoBannerEnabled;
   return (
     <section
       id="ventures"
@@ -16,7 +19,9 @@ export function Ventures() {
         <SectionHeading
           eyebrow="Ventures & Businesses"
           lines={["Companies and", "initiatives."]}
-          description="Businesses, ventures and initiatives associated with Sir Enjoy. The cards below are labelled demo entries showing how each venture will be presented."
+          description={isDemo
+            ? "Businesses, ventures and initiatives associated with Sir Enjoy. The cards below are labelled demo entries showing how each venture will be presented."
+            : "Businesses, ventures and initiatives associated with Sir Enjoy."}
         />
 
         <div className="mt-16 grid gap-8 md:mt-20 md:grid-cols-2">
@@ -43,7 +48,7 @@ export function Ventures() {
                     <h3 className="font-display text-2xl text-sand">
                       {venture.name}
                     </h3>
-                    <DemoTag label="Demo" className="mt-1 shrink-0" />
+                    {isDemo && <DemoTag label="Demo" className="mt-1 shrink-0" />}
                   </div>
                   <p className="mt-1.5 text-xs font-bold tracking-[0.2em] text-bronze uppercase">
                     {venture.role}
@@ -66,8 +71,7 @@ export function Ventures() {
                           className="size-4 transition-transform duration-300 group-hover/link:translate-x-0.5 group-hover/link:-translate-y-0.5"
                         />
                         <span className="sr-only">
-                          {" "}
-                          — placeholder link for demo venture {venture.name}
+                          {isDemo ? ` — placeholder link for demo venture ${venture.name}` : ` — ${venture.name}`}
                         </span>
                       </a>
                     ) : (

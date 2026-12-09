@@ -1,183 +1,113 @@
-# Sir Enjoy — Executive Personal Brand Portfolio
+# Sir Enjoy — Executive Portfolio
 
-A premium executive personal portfolio website for **Sir Enjoy** (technology
-executive & CEO), built as a **concept/demo version** for feedback and
-approval. Design direction: *Futuristic Executive Luxury* — cinematic,
-editorial, masculine, deliberately free of neon, cyberpunk clichés and emoji.
+A Futuristic Executive Luxury portfolio concept for Sir Enjoy. The project keeps the approved dark espresso / walnut / bronze visual system and eight public sections, and now includes a Fastify/PostgreSQL API, protected admin CMS, Cloudinary media uploads and a private enquiry workflow.
 
-> **Important:** This is a demo. No biographical facts, career history,
-> companies, awards or statistics have been invented or verified. Every
-> fabricated entity is clearly labelled as a *Demo entry* in the interface,
-> and all copy lives in editable data files ready to be replaced with
-> verified content (see `docs/CONTENT-MANAGEMENT.md`).
+> **Content integrity:** Biography, career, ventures, awards, publications and contact links in the included demo seed are fictional placeholders for layout review. They are explicitly labelled as demo content. Replace with verified material before public launch; do not present demo claims as facts.
 
----
+## Stack
 
-## Technology stack
-
-| Layer | Choice |
+| Area | Technology |
 |---|---|
-| UI library | React 19 + TypeScript (strict) |
-| Build tool | Vite 7 |
-| Styling | Tailwind CSS 4 (`@tailwindcss/vite`, theme tokens in `src/index.css`) |
-| Animation | Motion for React (`motion`) — kinetic typography + cinematic reveals |
-| Icons | Lucide React + one custom inline SVG (X glyph) |
-| Hosting target | Vercel-compatible static build (also works on Netlify/GitHub Pages) |
+| Frontend | React, TypeScript, Vite, Tailwind CSS, Motion for React, Lucide React |
+| Backend | Node.js, TypeScript, Fastify REST API |
+| Database | PostgreSQL with SQL migrations |
+| Media | Server-validated uploads to Cloudinary |
+| Deployment targets | Vercel (frontend), Render (API + PostgreSQL) |
 
-No backend, database, authentication or admin dashboard is included by design.
+## Project layout
 
-## Features
-
-- **Eight sections:** Hero, About, Career Journey, Ventures, Achievements &
-  Recognition, Media & Publications, Contact, Footer.
-- **Cinematic hero:** sequenced entrance choreography (nav → badge → masked
-  headline lines → intro → CTAs → traits), portrait mask reveal with slow
-  zoom, subtle scroll parallax and film-grain overlay.
-- **Scroll storytelling:** scroll-spy navigation with animated active pill,
-  scroll-driven timeline progress line, `whileInView` reveals on every
-  section, kinetic typography headings.
-- **Full navigation system:** responsive desktop nav, full-screen mobile
-  menu (Escape-to-close, body-scroll lock, staggered links), smooth
-  scrolling, active section indication, back-to-top.
-- **Honest demo content:** `Demo entry` chips on every fabricated entity;
-  no emoji anywhere; no invented statistics (counters intentionally omitted).
-- **Graceful image fallback:** missing images swap to a styled SVG
-  placeholder instead of a broken image.
-- **Accessibility:** semantic HTML, skip link, keyboard-friendly menu,
-  visible focus states, descriptive alt text, `prefers-reduced-motion`
-  support (Motion `MotionConfig reducedMotion="user"` + CSS guards).
-- **SEO:** title, meta description, Open Graph tags, canonical URL
-  placeholder, favicon, semantic section structure.
-
-## Project structure
-
-```
-sir-enjoy-portfolio/
-├── public/
-│   ├── favicon.svg               # SE monogram favicon
-│   └── images/                   # demo photography (Unsplash, see credits)
-│       └── placeholder.svg       # graceful missing-image fallback
-├── src/
-│   ├── animations/variants.ts    # shared motion variants + easing
-│   ├── components/
-│   │   ├── AnimatedText/         # kinetic typography (masked line reveals)
-│   │   ├── Buttons/              # primary / outline / ghost buttons
-│   │   ├── Footer/
-│   │   ├── Navbar/               # desktop nav + mobile overlay menu
-│   │   ├── Reveal/               # generic scroll reveal wrapper
-│   │   ├── SectionHeading/       # eyebrow + display title + description
-│   │   └── ui/                   # DemoTag, SmartImage, SocialIcon
-│   ├── data/                     # ALL portfolio content (edit here)
-│   ├── hooks/                    # useActiveSection, scrollToTop
-│   ├── sections/                 # Hero, About, Career, Ventures,
-│   │                             # Achievements, Media, Contact
-│   ├── types/content.ts          # shared content interfaces
-│   ├── App.tsx                   # composition + MotionConfig
-│   ├── index.css                 # Tailwind theme tokens + base styles
-│   └── main.tsx
-├── docs/                         # PRD, DESIGN-PRD, TECHNICAL-PRD,
-│                                 # TESTING-PLAN, CONTENT-MANAGEMENT,
-│                                 # FINAL-REPORT
-├── index.html                    # SEO + fonts
-├── eslint.config.js
-├── vite.config.ts
-└── package.json
+```text
+src/                 Public website, admin UI, API client and data provider
+backend/src/         Fastify application, authentication, API routes and CLI
+backend/migrations/  PostgreSQL schema migrations
+backend/test/        Unit and database-backed integration tests
+docs/                Architecture, API, deployment and testing guides
+public/images/       Approved demo photography and local SVG fallback
 ```
 
-## Getting started
+The public website contains Home, About, Career Journey, Ventures & Businesses, Achievements, Media & Publications, Contact and Footer. Published CMS data is loaded from the API; the explicitly labelled local concept data remains a fallback when the API is unavailable.
 
-Prerequisites: Node.js 20.19+ (or 22.12+), npm 10+.
+## Local development
 
-```bash
-# install dependencies
-npm install
+Prerequisites: Node.js 22.12+ and npm 10+. PostgreSQL is required for the backend. A running backend is optional for previewing the public concept site.
 
-# start the dev server (http://localhost:5173)
-npm run dev
+1. Install frontend packages and copy `.env.example` to `.env.local`:
 
-# type checking (tsc -b)
+   ```sh
+   npm ci
+   npm run dev
+   ```
+
+   Vite proxies `/api` to `http://localhost:8787`; keep `VITE_API_URL=/api/v1` for local work.
+
+2. Configure PostgreSQL and the backend:
+
+   ```sh
+   cd backend
+   npm ci
+   ```
+
+   Copy `backend/.env.example` to `backend/.env`, set `DATABASE_URL`, and set the local frontend origin in `CORS_ORIGINS`. Never commit either real `.env` file.
+
+3. Apply migrations, optionally load the concept demo data, and create an owner account:
+
+   ```sh
+   npm run migrate
+   npm run seed:demo
+   npm run admin:create -- --email owner@example.com --name "Site Owner"
+   ```
+
+   The initial-admin CLI prompts for the password without echoing it. Use only a verified admin email and a unique password. `seed:demo` writes clearly labelled placeholder content and should not be used to represent verified biography or business history.
+
+4. Run the API in a second terminal:
+
+   ```sh
+   npm run dev
+   ```
+
+   The API listens at `http://localhost:8787`; health check: `/api/v1/health`. Sign in to the CMS at `http://localhost:5173/admin`.
+
+## Quality checks
+
+Frontend, from the project root:
+
+```sh
 npm run typecheck
-
-# lint (ESLint 9, flat config)
 npm run lint
-
-# production build (typecheck + vite build)
 npm run build
-
-# preview the production build locally (http://localhost:4173)
-npm run preview
 ```
 
-## Deployment (Vercel)
+Backend, from `backend/`:
 
-1. Push the repository to GitHub.
-2. In Vercel: **Add New → Project** → import the repo.
-3. Framework preset **Vite** (auto-detected). Build command `npm run build`,
-   output directory `dist`.
-4. Deploy. After the domain is known, set the canonical URL and absolute
-   Open Graph image URL in `index.html` (marked with comments).
+```sh
+npm run typecheck
+npm test
+```
 
-## Replacing demo images
+Unit tests run without PostgreSQL. Set `TEST_DATABASE_URL` and `TEST_ADMIN_PASSWORD` to a disposable database/admin account to run the end-to-end backend integration suite. See [Testing](./docs/TESTING.md).
 
-1. Add your files to `public/images/` (recommended: JPG, ≤ 300 KB each,
-   landscape 1600×1000 for cards, portrait 1000×1250 for the hero).
-2. Update the paths and `alt` text in the matching file in `src/data/`
-   (or `src/sections/Hero/Hero.tsx` / `About.tsx` for the portraits).
-3. Keep filenames lowercase-kebab (`executive-portrait.jpg`).
+## Configuration and integrations
 
-The hero portrait, about portrait and their "demo" captions live directly in
-`src/sections/Hero/Hero.tsx` and `src/sections/About/About.tsx`; once real
-photographs of Sir Enjoy are supplied, remove the "Demo portrait — stock
-photo" captions too.
+- Frontend: `VITE_API_URL` (public API URL ending with `/api/v1`).
+- Backend: see [`backend/.env.example`](./backend/.env.example) for database, origin, cookie, rate-limit, upload, Cloudinary and SMTP variables.
+- Cloudinary uploads remain unavailable until all three server variables (`CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`) are configured.
+- SMTP email alerts are optional. Enquiries are stored first; no message is represented as delivered unless the SMTP provider accepts it.
+- Admin credentials are created with the CLI and are never embedded in the repository or frontend.
 
-## Updating content
+## Deployment
 
-All copy is centralised in `src/data/`:
+Deployment configuration and instructions are in [`docs/DEPLOYMENT.md`](./docs/DEPLOYMENT.md), with `render.yaml` for the Render API/database blueprint and `vercel.json` for direct `/admin` SPA navigation. Configure production API origin, exact CORS origins, HTTPS cookie settings, Cloudinary and SMTP credentials in the hosting providers' environment settings.
 
-| File | Contents |
-|---|---|
-| `profile.ts` | Name, role, hero headline/intro, biography, philosophy, values, approach |
-| `career.ts` | Career timeline entries |
-| `ventures.ts` | Ventures, roles, descriptions, links |
-| `achievements.ts` | Awards, certifications, milestones, recognition |
-| `media.ts` | Interviews, articles, podcasts, speaking, press |
-| `contact.ts` | Email, social links |
-| `navigation.ts` | Nav labels/sections |
+No deployment has been run or verified from this workspace.
 
-Full walkthrough (including how to add entries) is in
-`docs/CONTENT-MANAGEMENT.md`.
+## Documentation
 
-## Configuring contact & social links
+- [Architecture](./docs/ARCHITECTURE.md)
+- [API reference](./docs/API.md)
+- [Deployment preparation](./docs/DEPLOYMENT.md)
+- [Testing guide](./docs/TESTING.md)
+- [Content management](./docs/CONTENT-MANAGEMENT.md)
 
-- `src/data/contact.ts` → `contact.email` (currently the reserved
-  `.example` placeholder `connect@sir-enjoy.example`) and `socials[]`
-  hrefs (currently platform home pages).
-- The contact section intentionally ships **without a form**. Real message
-  submission would require an external service (e.g. Formspree/Resend) or a
-  backend; this build is frontend-only and makes no fake submissions.
-- Re-run `npm run lint` after edits; commit and deploy.
+## Image fallback and credits
 
-## Known limitations
-
-- Demo content throughout — must be replaced with verified facts before
-  public launch.
-- Fonts load from Google Fonts (requires network at runtime); the stack
-  falls back to Georgia/system fonts offline.
-- No contact form (by design, see above).
-- No automated end-to-end suite installed; testing was performed via type
-  checking, linting, production build and manual browser verification
-  (see `docs/FINAL-REPORT.md`).
-
-## Future improvements
-
-- Add verified photography and copy after Sir Enjoy's approval.
-- Optional contact form via a provider (Formspree, Web3Forms) once approved.
-- `og-image` finalisation with the production domain.
-- Lighthouse CI in a GitHub Action; Playwright E2E for key journeys.
-- Optional subtle CMS-less Markdown pipeline if copy volume grows.
-
-## Image credits
-
-Demo photography: [Unsplash](https://unsplash.com) (Unsplash License — free
-to use). Files in `public/images/` are temporary stand-ins and **do not**
-depict Sir Enjoy. Replace before publishing.
+`SmartImage` first tries the provided asset, then `/images/placeholder.svg`, then a CSS/icon fallback if even that SVG fails. Included demo photographs are stock placeholders and do not depict Sir Enjoy. Replace them with approved media before launch.

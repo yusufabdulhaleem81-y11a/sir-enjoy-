@@ -1,5 +1,5 @@
 import { ArrowUpRight } from "lucide-react";
-import { mediaItems } from "../../data/media";
+import { usePortfolio } from "../../content/PortfolioProvider";
 import { SectionHeading } from "../../components/SectionHeading/SectionHeading";
 import { Reveal } from "../../components/Reveal/Reveal";
 import { DemoTag } from "../../components/ui/DemoTag";
@@ -14,7 +14,7 @@ function CategoryChip({ category }: { category: MediaItem["category"] }) {
   );
 }
 
-function ExternalLink({ url, title }: { url?: string; title: string }) {
+function ExternalLink({ url, title, isDemo }: { url?: string; title: string; isDemo: boolean }) {
   if (!url) {
     return <span className="text-xs text-charcoal">Link to be added</span>;
   }
@@ -24,7 +24,7 @@ function ExternalLink({ url, title }: { url?: string; title: string }) {
       target="_blank"
       rel="noopener noreferrer"
       className="group/link inline-flex items-center gap-2 text-sm font-bold text-bronze transition-colors hover:text-sand"
-      aria-label={`${title} — placeholder external link`}
+      aria-label={`${title}${isDemo ? " — placeholder external link" : ""}`}
     >
       Read the feature
       <ArrowUpRight
@@ -36,6 +36,9 @@ function ExternalLink({ url, title }: { url?: string; title: string }) {
 }
 
 export function Media() {
+  const { content } = usePortfolio();
+  const mediaItems = content.media;
+  const isDemo = content.settings.demoBannerEnabled;
   const featured = mediaItems.find((item) => item.featured);
   const rest = mediaItems.filter((item) => !item.featured);
 
@@ -49,7 +52,9 @@ export function Media() {
         <SectionHeading
           eyebrow="Media & Publications"
           lines={["In the press and", "on the stage."]}
-          description="Interviews, articles, publications, speaking engagements and press features. Every item below is a labelled demo entry with a placeholder link."
+          description={isDemo
+            ? "Interviews, articles, publications, speaking engagements and press features. Every item below is a labelled demo entry with a placeholder link."
+            : "Interviews, articles, publications, speaking engagements and press features."}
         />
 
         {/* Featured item */}
@@ -70,7 +75,7 @@ export function Media() {
               <div className="flex flex-col justify-center p-8 md:p-10">
                 <div className="flex items-center gap-3">
                   <CategoryChip category={featured.category} />
-                  <DemoTag label="Demo" />
+                  {isDemo && <DemoTag label="Demo" />}
                 </div>
                 <h3 className="mt-6 font-display text-3xl leading-tight text-sand md:text-4xl">
                   {featured.title}
@@ -82,7 +87,7 @@ export function Media() {
                   {featured.description}
                 </p>
                 <div className="mt-7">
-                  <ExternalLink url={featured.url} title={featured.title} />
+                  <ExternalLink url={featured.url} title={featured.title} isDemo={isDemo} />
                 </div>
               </div>
             </article>
@@ -119,7 +124,7 @@ export function Media() {
                     {item.description}
                   </p>
                   <div className="mt-5 border-t border-sand/10 pt-4">
-                    <ExternalLink url={item.url} title={item.title} />
+                    <ExternalLink url={item.url} title={item.title} isDemo={isDemo} />
                   </div>
                 </div>
               </article>

@@ -8,8 +8,18 @@ import { Ventures } from "./sections/Ventures/Ventures";
 import { Achievements } from "./sections/Achievements/Achievements";
 import { Media } from "./sections/Media/Media";
 import { Contact } from "./sections/Contact/Contact";
+import { PortfolioProvider, usePortfolio } from "./content/PortfolioProvider";
+import { useEffect } from "react";
 
-export default function App() {
+function PortfolioSite() {
+  const { content, offline } = usePortfolio();
+  const sections = content.settings.sections;
+  useEffect(() => {
+    document.title = content.settings.seoTitle;
+    const description = document.querySelector<HTMLMetaElement>('meta[name="description"]');
+    if (description) description.content = content.settings.seoDescription;
+  }, [content.settings.seoDescription, content.settings.seoTitle]);
+
   return (
     <MotionConfig reducedMotion="user">
       {/* Skip link for keyboard users */}
@@ -21,18 +31,36 @@ export default function App() {
       </a>
 
       <div className="grain relative min-h-svh bg-espresso text-sand">
+        {offline && (
+          <p role="status" className="border-b border-bronze/20 bg-walnut px-4 py-2 text-center text-xs text-sand/75">
+            Live portfolio data is unavailable. Showing clearly labelled concept content.
+          </p>
+        )}
+        {content.settings.demoBannerEnabled && (
+          <p className="border-b border-bronze/20 bg-walnut px-4 py-2 text-center text-xs text-sand/75">
+            {content.settings.demoBannerText}
+          </p>
+        )}
         <Navbar />
         <main id="main">
-          <Hero />
-          <About />
-          <Career />
-          <Ventures />
-          <Achievements />
-          <Media />
-          <Contact />
+          {sections.home && <Hero />}
+          {sections.about && <About />}
+          {sections.career && <Career />}
+          {sections.ventures && <Ventures />}
+          {sections.achievements && <Achievements />}
+          {sections.media && <Media />}
+          {sections.contact && <Contact />}
         </main>
-        <Footer />
+        {sections.footer && <Footer />}
       </div>
     </MotionConfig>
+  );
+}
+
+export default function App() {
+  return (
+    <PortfolioProvider>
+      <PortfolioSite />
+    </PortfolioProvider>
   );
 }

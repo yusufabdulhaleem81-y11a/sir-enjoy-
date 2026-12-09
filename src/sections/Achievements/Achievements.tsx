@@ -1,5 +1,5 @@
 import { BadgeCheck, Flag, Medal, Trophy } from "lucide-react";
-import { achievements } from "../../data/achievements";
+import { usePortfolio } from "../../content/PortfolioProvider";
 import type { AchievementCategory } from "../../types/content";
 import { SectionHeading } from "../../components/SectionHeading/SectionHeading";
 import { Reveal } from "../../components/Reveal/Reveal";
@@ -13,6 +13,9 @@ const categoryIcon: Record<AchievementCategory, typeof Trophy> = {
 };
 
 export function Achievements() {
+  const { content } = usePortfolio();
+  const achievements = content.achievements;
+  const isDemo = content.settings.demoBannerEnabled;
   return (
     <section
       id="achievements"
@@ -23,16 +26,20 @@ export function Achievements() {
         <SectionHeading
           eyebrow="Achievements & Recognition"
           lines={["Recognition earned", "along the way."]}
-          description="Awards, certifications, milestones and honours. This section demonstrates the treatment — every entry is a labelled placeholder."
+          description={isDemo
+            ? "Awards, certifications, milestones and honours. This section demonstrates the treatment — every entry is a labelled placeholder."
+            : "Awards, certifications, milestones and honours."}
         />
 
-        <Reveal className="mt-8">
-          <p className="max-w-2xl border-l-2 border-bronze/40 pl-4 text-xs leading-relaxed text-charcoal">
-            Numerical counters are intentionally omitted from this concept.
-            Statistics and figures will only appear once actual, verified
-            numbers are supplied.
-          </p>
-        </Reveal>
+        {isDemo && (
+          <Reveal className="mt-8">
+            <p className="max-w-2xl border-l-2 border-bronze/40 pl-4 text-xs leading-relaxed text-charcoal">
+              Numerical counters are intentionally omitted from this concept.
+              Statistics and figures will only appear once actual, verified
+              numbers are supplied.
+            </p>
+          </Reveal>
+        )}
 
         <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {achievements.map((item, index) => {
@@ -47,7 +54,7 @@ export function Achievements() {
                     >
                       <Icon className="size-5" strokeWidth={1.5} />
                     </span>
-                    <DemoTag label="Demo" className="mt-1" />
+                    {isDemo && <DemoTag label="Demo" className="mt-1" />}
                   </div>
 
                   <p className="mt-6 text-[10px] font-bold tracking-[0.24em] text-bronze uppercase">

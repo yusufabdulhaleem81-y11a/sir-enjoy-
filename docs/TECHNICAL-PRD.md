@@ -1,96 +1,44 @@
-# TECHNICAL PRD — Sir Enjoy Portfolio
+# Technical PRD — Sir Enjoy Portfolio
 
-## 1. Technology stack
+## Technology
 
-| Concern | Choice | Rationale |
-|---|---|---|
-| UI | React 19 + TypeScript 5.9 (strict) | Component model, type safety |
-| Build | Vite 7 | Fast DX, standard static output |
-| Styling | Tailwind CSS 4 + `@tailwindcss/vite` | Token-driven theme (`@theme` in `index.css`), no config file needed |
-| Animation | Motion for React (`motion`) | Kinetic typography, variants, scroll APIs; `MotionConfig reducedMotion="user"` |
-| Icons | Lucide React (+ one custom SVG) | Consistent stroke icon set |
-| Routing | None — single-page anchor navigation | Brief prefers a scrolling portfolio; React Router unnecessary |
-| Hosting | Static (`dist/`) on Vercel | Zero-backend deployment |
+| Concern | Choice |
+|---|---|
+| Frontend | React + TypeScript, Vite, Tailwind CSS 4 |
+| Motion and icons | Motion for React, Lucide React |
+| API | Node.js + TypeScript, Fastify REST API (`/api/v1`) |
+| Database | PostgreSQL with forward-only SQL migrations |
+| Image storage | Cloudinary, through authenticated server-side upload |
+| Deployment targets | Vercel frontend, Render API and PostgreSQL |
 
-Dependencies are minimal: `react`, `react-dom`, `motion`, `lucide-react` +
-dev tooling. No GSAP/Three.js (no effect justified them).
+No Next.js, Supabase, Firebase or alternative backend framework is used.
 
-## 2. Architecture
+## Architecture
 
-Single-page app, strictly layered:
+`src/main.tsx` selects the public portfolio or `/admin` CMS. The public site is composed from the existing eight approved sections. `PortfolioProvider` reads the published-only API bundle and retains clearly labelled local demo data as an offline/unseeded fallback.
 
-```
-data (typed content) → components (presentation) → sections (composition) → App
-```
+`backend/src/app.ts` creates the Fastify application, security plugins, environment context, routes and database lifecycle. Routes are grouped into public, authentication and authenticated admin APIs. PostgreSQL queries are parameterized; generated table names come from fixed maps. Migrations run at API startup and through the CLI.
 
-- `src/types/content.ts` — single source of content interfaces.
-- `src/data/*.ts` — all copy/content; swappable without touching UI.
-- `src/animations/variants.ts` — shared variants + easing; variant targets
-  carry no transition so call sites tune duration/delay (hero choreography).
-- `src/components/` — Navbar, Footer, AnimatedText, SectionHeading, Reveal,
-  Button, DemoTag, SmartImage, SocialIcon.
-- `src/sections/` — Hero, About, Career, Ventures, Achievements, Media,
-  Contact (8th section = Footer under `components/`).
-- `src/hooks/` — `useActiveSection` (IntersectionObserver scroll-spy),
-  `scrollToTop` (reduced-motion aware).
+Admin sessions use an opaque random token in an HTTP-only cookie and store only its SHA-256 hash in PostgreSQL. Passwords are bcrypt-hashed. Admin mutations enforce an exact origin allow-list. Production requires secure cookies and a strong password cost.
 
-## 3. Data structure
+## Content lifecycle
 
-Typed records per section (`CareerMilestone`, `Venture`, `Achievement`,
-`MediaItem`, `SocialLink`, `NavLink`) plus `profile`/`contact` constants.
-Optional fields (`image?`, `website?`, `url?`, `featured?`) drive
-conditional UI. Adding content = editing one data file; no component
-changes required.
+The database contains profile, career, ventures, achievements, publications, contact, website settings, admin, media, enquiry, private-note and activity tables. Profile/contact and collection drafts are separate from live published values; a public route returns only live/published content. Settings apply immediately.
 
-## 4. Routing approach
+The public enquiry endpoint validates and rate-limits submissions, checks a honeypot, and stores them privately. Administrators can search, view, mark read/unread, update statuses, add notes and delete. Optional SMTP alerts are sent only when configured and accepted by the provider.
 
-Anchor navigation (`#section`) with CSS `scroll-behavior: smooth` +
-`scroll-margin-top`. Section observation via IntersectionObserver with a
-`-35% / -60%` root-margin band keeps the nav pill honest.
+## Media lifecycle
 
-## 5. Animation implementation
+Admin uploads are posted as multipart to the backend. The API checks file size, claimed image MIME type and magic bytes before streaming to Cloudinary. Cloudinary credentials are never sent to the browser. The API stores provider metadata in PostgreSQL and supports metadata editing and deletion.
 
-- Hero: mount-triggered `initial/animate` sequence with per-element delays
-  (0.2 s → 1.6 s); portrait zoom + `useScroll` parallax (gated by
-  `useReducedMotion`).
-- Sections: `whileInView` + `viewport={{ once: true, margin: "-72px" }}`.
-- Timeline: `useScroll` target offsets → `useSpring` scaleY progress line.
-- Nav pill: shared `layoutId` for animated indicator.
-- Mobile menu: `AnimatePresence` overlay, staggered link variants.
+## Frontend behavior
 
-## 6. Asset management
+The existing editorial layout, palette, reveal choreography and anchor navigation remain. API-backed content replaces demo arrays on successful fetch; `SmartImage` recovers from missing source and missing SVG fallback. The mobile menu locks body scrolling, traps keyboard focus, closes with Escape and returns focus without forcing a scroll jump. Reduced-motion preferences remain respected.
 
-Images local under `public/images/` (Unsplash demo photography, JPG,
-≤ ~190 KB each). `SmartImage` renders `loading="lazy"`/`decoding="async"`
-for below-fold, `fetchPriority="high"` for the hero, and swaps to
-`/images/placeholder.svg` on error. OG image + favicon included.
+## Hosting
 
-## 7. SEO implementation
+Vercel builds `dist/`; `vercel.json` supports direct `/admin` access. Render builds and runs the API, applies SQL migrations on startup, provisions PostgreSQL, and checks `/api/v1/health`. Production requires exact frontend origins, HTTPS, Cloudinary credentials for uploads, and optional SMTP credentials for email alerts. See [Deployment](./DEPLOYMENT.md).
 
-`index.html`: title, meta description, OG tags, theme-color, canonical
-URL placeholder (commented), Google Fonts preconnect + stylesheet, noscript
-message. Semantic single `h1`, per-section landmarks via `aria-label`.
+## Known environment-dependent items
 
-## 8. Performance strategy
-
-- Below-fold images lazy; hero eager/high-priority; fixed aspect ratios
-  avoid CLS.
-- Animation limited to transform/opacity; `will-change` only on masked
-  lines; once-only reveals; no scroll listeners on the hot path (passive
-  listener for nav state only).
-- Production bundle: ~410 KB raw / ~129 KB gzip JS (React + Motion),
-  ~45 KB / ~8 KB gzip CSS — within target for a rich SPA without heavy 3D.
-
-## 9. Deployment architecture
-
-Static output `dist/` from `npm run build` (`tsc -b && vite build`).
-Vercel: Vite preset, no rewrites needed (no client routing). SEO fields
-with production-domain comments must be finalised post-deploy.
-
-## 10. Technical limitations
-
-- No backend → no real form submissions (documented in UI + docs).
-- Google Fonts requires network; system fallbacks defined.
-- Scroll-spy uses viewport-band heuristics (not a router).
-- No automated E2E suite in-repo (manual browser verification performed;
-  see TESTING-PLAN / FINAL-REPORT).
+The workspace has no production database or Cloudinary/SMTP credentials. The backend code, migrations, frontend, and deployment configuration can be built and unit-tested locally; database-backed integration, upload-provider delivery and actual deployment require those external services.

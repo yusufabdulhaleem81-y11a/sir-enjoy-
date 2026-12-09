@@ -1,11 +1,20 @@
 import { ArrowUp } from "lucide-react";
-import { navLinks } from "../../data/navigation";
-import { contact, socials } from "../../data/contact";
-import { profile } from "../../data/profile";
 import { scrollToTop } from "../../hooks/useSmoothScrollTo";
 import { SocialIcon } from "../ui/SocialIcon";
+import { usePortfolio } from "../../content/PortfolioProvider";
 
 export function Footer() {
+  const { content } = usePortfolio();
+  const { contact, profile } = content;
+  const navLinks = [
+    { id: "about", label: "About" },
+    { id: "career", label: "Career Journey" },
+    { id: "ventures", label: "Ventures & Businesses" },
+    { id: "achievements", label: "Achievements" },
+    { id: "media", label: "Media & Publications" },
+    { id: "contact", label: "Contact" },
+  ].filter((link) => content.settings.sections[link.id as keyof typeof content.settings.sections]);
+  const socials = contact.socials;
   const year = new Date().getFullYear();
 
   return (
@@ -68,17 +77,18 @@ export function Footer() {
             >
               {contact.email}
             </a>
-            <p className="mt-3 text-xs leading-relaxed text-charcoal">
-              Placeholder address — verified contact details will replace it
-              after approval.
-            </p>
+            {content.settings.demoBannerEnabled && (
+              <p className="mt-3 text-xs leading-relaxed text-charcoal">
+                Placeholder address — verified contact details will replace it
+                after approval.
+              </p>
+            )}
           </div>
         </div>
 
         <div className="mt-14 flex flex-col items-start justify-between gap-6 border-t border-sand/10 pt-8 sm:flex-row sm:items-center">
           <p className="text-xs text-sand/50">
-            © {year} {profile.name}. Concept demo website — all content is
-            placeholder pending verification.
+            © {year} {profile.name}{content.settings.demoBannerEnabled ? ". Concept demo website — all content is placeholder pending verification." : "."}
           </p>
           <button
             type="button"

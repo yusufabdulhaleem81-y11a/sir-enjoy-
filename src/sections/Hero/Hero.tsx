@@ -5,7 +5,7 @@ import {
   useScroll,
   useTransform,
 } from "motion/react";
-import { profile } from "../../data/profile";
+import { usePortfolio } from "../../content/PortfolioProvider";
 import { AnimatedText } from "../../components/AnimatedText/AnimatedText";
 import { Button } from "../../components/Buttons/Button";
 import { SmartImage } from "../../components/ui/SmartImage";
@@ -17,6 +17,8 @@ import { EASE_CINEMATIC, fadeUp } from "../../animations/variants";
  * portrait scales down into a framed mask with a slow parallax drift.
  */
 export function Hero() {
+  const { content } = usePortfolio();
+  const { profile } = content;
   const sectionRef = useRef<HTMLElement>(null);
   const reduceMotion = useReducedMotion();
 
@@ -62,7 +64,7 @@ export function Hero() {
               className="size-1.5 rounded-full bg-bronze"
             />
             <span className="text-[11px] font-bold tracking-[0.22em] text-bronze uppercase">
-              {profile.role} — Concept demo
+              {profile.role}{content.settings.demoBannerEnabled ? " — Concept demo" : ""}
             </span>
           </motion.div>
 
@@ -151,8 +153,8 @@ export function Hero() {
                 >
                   <SmartImage
                     eager
-                    src="/images/hero-portrait.jpg"
-                    alt="Demo portrait: stock photograph of an executive in a dark tailored suit, used as a temporary stand-in for Sir Enjoy"
+                    src={profile.heroImageUrl}
+                    alt={profile.heroImageAlt}
                     className="aspect-[4/5] w-full object-cover"
                   />
                 </motion.div>
@@ -160,9 +162,11 @@ export function Hero() {
                   aria-hidden="true"
                   className="absolute inset-0 bg-gradient-to-t from-espresso/75 via-transparent to-espresso/10"
                 />
-                <p className="absolute bottom-4 left-4 rounded-full border border-sand/20 bg-espresso/60 px-3 py-1.5 text-[10px] font-bold tracking-[0.18em] text-sand/80 uppercase backdrop-blur-sm">
-                  Demo portrait — stock photo
-                </p>
+                {content.settings.demoBannerEnabled && (
+                  <p className="absolute bottom-4 left-4 rounded-full border border-sand/20 bg-espresso/60 px-3 py-1.5 text-[10px] font-bold tracking-[0.18em] text-sand/80 uppercase backdrop-blur-sm">
+                    Demo portrait — stock photo
+                  </p>
+                )}
               </div>
             </motion.div>
           </motion.div>

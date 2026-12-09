@@ -2,14 +2,16 @@ import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowUpRight, Menu, X } from "lucide-react";
 import { navLinks, navSectionIds } from "../../data/navigation";
-import { socials } from "../../data/contact";
 import { useActiveSection } from "../../hooks/useActiveSection";
 import { EASE_CINEMATIC } from "../../animations/variants";
 import { SocialIcon } from "../ui/SocialIcon";
+import { usePortfolio } from "../../content/PortfolioProvider";
 
 const FOCUSABLE = 'a[href], button:not([disabled])';
 
 export function Navbar() {
+  const { content } = usePortfolio();
+  const socials = content.contact.socials;
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const active = useActiveSection(navSectionIds);
@@ -30,7 +32,8 @@ export function Navbar() {
   useEffect(() => {
     if (!open) return;
     const burger = burgerRef.current;
-    const opener = document.activeElement as HTMLElement | null;
+    const opener = burger;
+    const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     closeButtonRef.current?.focus();
 
@@ -59,11 +62,16 @@ export function Navbar() {
     };
 
     window.addEventListener("keydown", onKey);
+    const desktop = window.matchMedia("(min-width: 1024px)");
+    const onBreakpoint = (event: MediaQueryListEvent) => {
+      if (event.matches) setOpen(false);
+    };
+    desktop.addEventListener("change", onBreakpoint);
     return () => {
-      document.body.style.overflow = "";
+      document.body.style.overflow = previousOverflow;
       window.removeEventListener("keydown", onKey);
-      // The opener may have unmounted with the menu (e.g. a menu link).
-      if (opener && opener.isConnected) opener.focus();
+      desktop.removeEventListener("change", onBreakpoint);
+      if (opener?.isConnected) opener.focus({ preventScroll: true });
       else burger?.focus();
     };
   }, [open]);
@@ -99,7 +107,7 @@ export function Navbar() {
 
         {/* Desktop links */}
         <ul className="hidden items-center lg:flex">
-          {navLinks.map((link) => {
+          {navLinks.filter((link) => content.settings.sections[link.id]).map((link) => {
             const isActive = active === link.id;
             return (
               <li key={link.id}>
@@ -191,7 +199,7 @@ export function Navbar() {
               }}
               className="site-container flex flex-1 flex-col justify-center gap-2 pb-16"
             >
-              {navLinks.map((link) => (
+              {navLinks.filter((link) => content.settings.sections[link.id]).map((link) => (
                 <motion.li
                   key={link.id}
                   variants={{
@@ -211,7 +219,7 @@ export function Navbar() {
                     }`}
                   >
                     <span className="text-xs font-bold tracking-[0.2em] text-bronze/60">
-                      {String(navLinks.indexOf(link) + 1).padStart(2, "0")}
+                      {String(navLinks.filter((item) => content.settings.sections[item.id]).indexOf(link) + 1).padStart(2, "0")}
                     </span>
                     {link.label}
                   </a>
@@ -235,9 +243,11 @@ export function Navbar() {
                   </li>
                 ))}
               </ul>
-              <span className="text-[10px] font-bold tracking-[0.2em] text-charcoal uppercase">
-                Concept demo
-              </span>
+              {content.settings.demoBannerEnabled && (
+                <span className="text-[10px] font-bold tracking-[0.2em] text-charcoal uppercase">
+                  Concept demo
+                </span>
+              )}
             </div>
           </motion.div>
         )}
