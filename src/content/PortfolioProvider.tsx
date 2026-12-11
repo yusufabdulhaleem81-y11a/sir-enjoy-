@@ -1,11 +1,5 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { apiRequest } from "../api/client";
-import { achievements as fallbackAchievements } from "../data/achievements";
-import { careerMilestones as fallbackCareer } from "../data/career";
-import { contact as fallbackContact, socials as fallbackSocials } from "../data/contact";
-import { mediaItems as fallbackMedia } from "../data/media";
-import { profile as fallbackProfile } from "../data/profile";
-import { ventures as fallbackVentures } from "../data/ventures";
 import type {
   Achievement,
   CareerMilestone,
@@ -14,14 +8,33 @@ import type {
   Venture,
 } from "../types/content";
 
-type ProfileContent = typeof fallbackProfile & {
+interface ProfileContent {
+  name: string;
+  wordmark: string;
+  role: string;
+  heroHeadline: string[];
+  heroIntro: string;
+  heroTraits: string[];
+  aboutHeading: string[];
+  aboutIntro: string[];
+  philosophy: string;
+  values: Array<{ title: string; description: string }>;
+  approach: Array<{ step: string; title: string; description: string }>;
   heroImageUrl: string;
   heroImageAlt: string;
   portraitUrl: string;
   portraitAlt: string;
-};
+}
 
-type ContactContent = typeof fallbackContact & { socials: SocialLink[] };
+interface ContactContent {
+  heading: string[];
+  invitation: string;
+  email: string;
+  emailSubject: string;
+  note: string;
+  socials: SocialLink[];
+}
+
 type SectionSettings = Record<
   "home" | "about" | "career" | "ventures" | "achievements" | "media" | "contact" | "footer",
   boolean
@@ -62,23 +75,40 @@ const enabledSections: SectionSettings = {
 
 const fallbackContent: PortfolioContent = {
   profile: {
-    ...fallbackProfile,
-    heroImageUrl: "/images/hero-portrait.jpg",
-    heroImageAlt: "Demo portrait: stock photograph of an executive, used as a temporary stand-in for Sir Enjoy",
-    portraitUrl: "/images/about-portrait.jpg",
-    portraitAlt: "Demo portrait: stock photograph of an executive, used as a temporary stand-in for Sir Enjoy",
+    name: "",
+    wordmark: "",
+    role: "",
+    heroHeadline: [],
+    heroIntro: "",
+    heroTraits: [],
+    heroImageUrl: "",
+    heroImageAlt: "",
+    aboutHeading: [],
+    aboutIntro: [],
+    philosophy: "",
+    values: [],
+    approach: [],
+    portraitUrl: "",
+    portraitAlt: "",
   },
-  contact: { ...fallbackContact, socials: fallbackSocials },
-  career: fallbackCareer,
-  ventures: fallbackVentures,
-  achievements: fallbackAchievements,
-  media: fallbackMedia,
+  contact: {
+    heading: [],
+    invitation: "",
+    email: "",
+    emailSubject: "",
+    note: "",
+    socials: [],
+  },
+  career: [],
+  ventures: [],
+  achievements: [],
+  media: [],
   settings: {
     sections: enabledSections,
-    demoBannerEnabled: true,
-    demoBannerText: "Concept demo — all content is placeholder pending verification",
-    seoTitle: "Sir Enjoy — Technology Executive & CEO | Personal Portfolio",
-    seoDescription: "Concept portfolio with placeholder content pending verification.",
+    demoBannerEnabled: false,
+    demoBannerText: "",
+    seoTitle: "Sir Enjoy",
+    seoDescription: "",
   },
 };
 
@@ -111,31 +141,31 @@ function normalizeProfile(value: unknown): ProfileContent {
         title: text(item.title, ""),
         description: text(item.description, ""),
       }))
-    : fallbackProfile.values;
+    : [];
   const approach = Array.isArray(raw.approach)
     ? raw.approach.map(objectValue).map((item) => ({
         step: text(item.step, ""),
         title: text(item.title, ""),
         description: text(item.description, ""),
       }))
-    : fallbackProfile.approach;
+    : [];
 
   return {
-    name: text(raw.name, fallbackProfile.name),
-    wordmark: text(raw.wordmark, fallbackProfile.wordmark),
-    role: text(raw.role, fallbackProfile.role),
-    heroHeadline: stringArray(raw.heroHeadline, fallbackProfile.heroHeadline),
-    heroIntro: text(raw.heroIntro, fallbackProfile.heroIntro),
-    heroTraits: stringArray(raw.heroTraits, fallbackProfile.heroTraits),
-    heroImageUrl: text(raw.heroImageUrl, fallbackContent.profile.heroImageUrl),
-    heroImageAlt: text(raw.heroImageAlt, fallbackContent.profile.heroImageAlt),
-    aboutHeading: stringArray(raw.aboutHeading, fallbackProfile.aboutHeading),
-    aboutIntro: stringArray(raw.aboutIntro, fallbackProfile.aboutIntro),
-    philosophy: text(raw.philosophy, fallbackProfile.philosophy),
+    name: text(raw.name, ""),
+    wordmark: text(raw.wordmark, ""),
+    role: text(raw.role, ""),
+    heroHeadline: stringArray(raw.heroHeadline, []),
+    heroIntro: text(raw.heroIntro, ""),
+    heroTraits: stringArray(raw.heroTraits, []),
+    heroImageUrl: text(raw.heroImageUrl, ""),
+    heroImageAlt: text(raw.heroImageAlt, ""),
+    aboutHeading: stringArray(raw.aboutHeading, []),
+    aboutIntro: stringArray(raw.aboutIntro, []),
+    philosophy: text(raw.philosophy, ""),
     values,
     approach,
-    portraitUrl: text(raw.portraitUrl, fallbackContent.profile.portraitUrl),
-    portraitAlt: text(raw.portraitAlt, fallbackContent.profile.portraitAlt),
+    portraitUrl: text(raw.portraitUrl, ""),
+    portraitAlt: text(raw.portraitAlt, ""),
   };
 }
 
@@ -156,7 +186,7 @@ function normalizeContent(bundle: Record<string, unknown>): PortfolioContent {
         icon: categoryValue(item.icon, ["linkedin", "x", "instagram", "youtube"] as const, "linkedin"),
         placeholder: item.placeholder === true,
       }))
-    : fallbackSocials;
+    : [];
 
   const career = Array.isArray(bundle.career)
     ? bundle.career.map(objectValue).map((item) => ({
@@ -168,7 +198,7 @@ function normalizeContent(bundle: Record<string, unknown>): PortfolioContent {
         image: text(item.imageUrl, ""),
         imageAlt: text(item.imageAlt, ""),
       }))
-    : fallbackCareer;
+    : [];
   const ventures = Array.isArray(bundle.ventures)
     ? bundle.ventures.map(objectValue).map((item) => ({
         name: text(item.name, ""),
@@ -179,7 +209,7 @@ function normalizeContent(bundle: Record<string, unknown>): PortfolioContent {
         imageAlt: text(item.imageAlt, ""),
         website: typeof item.website === "string" ? item.website : undefined,
       }))
-    : fallbackVentures;
+    : [];
   const achievements = Array.isArray(bundle.achievements)
     ? bundle.achievements.map(objectValue).map((item) => ({
         title: text(item.title, ""),
@@ -192,7 +222,7 @@ function normalizeContent(bundle: Record<string, unknown>): PortfolioContent {
         ),
         description: text(item.description, ""),
       }))
-    : fallbackAchievements;
+    : [];
   const media = Array.isArray(bundle.media)
     ? bundle.media.map(objectValue).map((item) => ({
         title: text(item.title, ""),
@@ -209,16 +239,16 @@ function normalizeContent(bundle: Record<string, unknown>): PortfolioContent {
         url: typeof item.url === "string" ? item.url : undefined,
         featured: item.isFeatured === true,
       }))
-    : fallbackMedia;
+    : [];
 
   return {
-    profile: bundle.profile ? normalizeProfile(bundle.profile) : fallbackContent.profile,
+    profile: normalizeProfile(bundle.profile),
     contact: {
-      heading: stringArray(contactData.heading, fallbackContact.heading),
-      invitation: text(contactData.invitation, fallbackContact.invitation),
-      email: text(contactData.email, fallbackContact.email),
-      emailSubject: text(contactData.emailSubject, fallbackContact.emailSubject),
-      note: text(contactData.note, fallbackContact.note),
+      heading: stringArray(contactData.heading, []),
+      invitation: text(contactData.invitation, ""),
+      email: text(contactData.email, ""),
+      emailSubject: text(contactData.emailSubject, ""),
+      note: text(contactData.note, ""),
       socials,
     },
     career,
@@ -227,10 +257,10 @@ function normalizeContent(bundle: Record<string, unknown>): PortfolioContent {
     media,
     settings: {
       sections,
-      demoBannerEnabled: settings.demoBannerEnabled !== false,
-      demoBannerText: text(settings.demoBannerText, fallbackContent.settings.demoBannerText),
-      seoTitle: text(settings.seoTitle, fallbackContent.settings.seoTitle),
-      seoDescription: text(settings.seoDescription, fallbackContent.settings.seoDescription),
+      demoBannerEnabled: settings.demoBannerEnabled === true,
+      demoBannerText: text(settings.demoBannerText, ""),
+      seoTitle: text(settings.seoTitle, "Sir Enjoy"),
+      seoDescription: text(settings.seoDescription, ""),
     },
   };
 }
@@ -246,6 +276,9 @@ export function PortfolioProvider({ children }: { children: ReactNode }) {
     let active = true;
     apiRequest<Record<string, unknown>>("/public/content")
       .then((bundle) => {
+        if (!bundle.profile || !bundle.contact || !bundle.settings) {
+          throw new Error("Published portfolio content is unavailable");
+        }
         if (active) setState({ content: normalizeContent(bundle), loading: false, offline: false });
       })
       .catch(() => {
