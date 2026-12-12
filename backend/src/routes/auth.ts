@@ -19,10 +19,16 @@ export async function registerAuthRoutes(app: FastifyInstance, ctx: ServerContex
       if (!body.success) {
         throw new ValidationError("Enter a valid email address and password");
       }
-      const identity = await login(ctx.db, ctx.config, reply, body.data.email, body.data.password, {
-        ip: request.ip,
-        userAgent: request.headers["user-agent"]?.slice(0, 300) ?? null,
-      });
+      let identity;
+      try {
+        identity = await login(ctx.db, ctx.config, reply, body.data.email, body.data.password, {
+          ip: request.ip,
+          userAgent: request.headers["user-agent"]?.slice(0, 300) ?? null,
+        });
+      } catch (error) {
+        request.log.error({ err: error }, "Admin login failed");
+        throw error;
+      }
       await logActivity(ctx.db, {
         adminId: identity.id,
         action: "login",
