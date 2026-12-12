@@ -96,7 +96,7 @@ export async function login(
 
   if (!admin || !admin.is_active) {
     // Burn comparable time so missing accounts are not distinguishable.
-    await verifyPassword(password, "$2b$12$C6UzMDM.H6dfI/f/IKcEeO7ZBpQw4NqBlC3Xk1S9Y2qz0mK3xQ6Ha");
+    await verifyPassword(password, "$2b$12$h5YNzr90UBE5WGOmSKX8bOOgEB5wKyDmlMVbbgfFgJLWwQZtU8bA6");
     throw invalid;
   }
 
