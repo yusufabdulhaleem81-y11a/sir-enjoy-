@@ -1,9 +1,14 @@
 import { createServer } from "node:http";
 import { readFile, stat } from "node:fs/promises";
 import { extname, resolve, sep } from "node:path";
+import { request as proxyRequest } from "node:https";
+import { request as proxyHttpRequest } from "node:http";
 
 const root = resolve(process.cwd(), "dist");
 const port = Number(process.env.PORT || 4173);
+const apiUpstream = new URL(
+  process.env.API_UPSTREAM || "https://sir-enjoy-production.up.railway.app",
+);
 const mimeTypes = {
   ".html": "text/html; charset=utf-8",
   ".js": "text/javascript; charset=utf-8",
@@ -22,6 +27,38 @@ const mimeTypes = {
 
 createServer(async (request, response) => {
   const pathname = new URL(request.url || "/", "http://localhost").pathname;
+  if (pathname === "/api" || pathname.startsWith("/api/")) {
+    const proxy = apiUpstream.protocol === "https:" ? proxyRequest : proxyHttpRequest;
+    const upstreamRequest = proxy(
+      {
+        protocol: apiUpstream.protocol,
+        hostname: apiUpstream.hostname,
+        port: apiUpstream.port || undefined,
+        path: `${pathname}${new URL(request.url || "/", "http://localhost").search}`,
+        method: request.method,
+        headers: {
+          ...request.headers,
+          host: apiUpstream.host,
+        },
+      },
+      (upstreamResponse) => {
+        const headers = { ...upstreamResponse.headers };
+        if (headers["set-cookie"]) {
+          headers["set-cookie"] = headers["set-cookie"].map((cookie) =>
+            cookie.replace(/;\s*SameSite=None/gi, "; SameSite=Lax"),
+          );
+        }
+        response.writeHead(upstreamResponse.statusCode || 502, headers);
+        upstreamResponse.pipe(response);
+      },
+    );
+    upstreamRequest.on("error", () => {
+      response.writeHead(502, { "Content-Type": "application/json; charset=utf-8" });
+      response.end(JSON.stringify({ error: { code: "bad_gateway", message: "API temporarily unavailable" } }));
+    });
+    request.pipe(upstreamRequest);
+    return;
+  }
   const relativePath = decodeURIComponent(pathname).replace(/^\/+/, "");
   const filePath = resolve(root, relativePath);
 
