@@ -25,7 +25,6 @@ interface ProfileContent {
   portraitUrl: string;
   portraitAlt: string;
 }
-
 interface ContactContent {
   heading: string[];
   invitation: string;
@@ -34,7 +33,6 @@ interface ContactContent {
   note: string;
   socials: SocialLink[];
 }
-
 type SectionSettings = Record<
   "home" | "about" | "career" | "ventures" | "achievements" | "media" | "contact" | "footer",
   boolean
@@ -157,8 +155,8 @@ function normalizeProfile(value: unknown): ProfileContent {
     heroHeadline: stringArray(raw.heroHeadline, []),
     heroIntro: text(raw.heroIntro, ""),
     heroTraits: stringArray(raw.heroTraits, []),
-    heroImageUrl: text(raw.heroImageUrl, ""),
-    heroImageAlt: text(raw.heroImageAlt, ""),
+    heroImageUrl: text(raw.heroImageUrl, fallbackContent.profile.heroImageUrl),
+    heroImageAlt: text(raw.heroImageAlt, fallbackContent.profile.heroImageAlt),
     aboutHeading: stringArray(raw.aboutHeading, []),
     aboutIntro: stringArray(raw.aboutIntro, []),
     philosophy: text(raw.philosophy, ""),

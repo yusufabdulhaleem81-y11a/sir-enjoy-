@@ -1,5 +1,24 @@
 # Deployment preparation
 
+## Railway deployment
+
+The repository includes `railway.json` at the frontend root and in `backend/` for two Railway services.
+
+1. Create a PostgreSQL database in the Railway project.
+2. Create the API service with **root directory** `backend`, and connect `DATABASE_URL` to the PostgreSQL variable reference.
+3. Set `NODE_ENV=production`, `COOKIE_SECURE=true`, `COOKIE_SAME_SITE=none`, `TRUST_PROXY=true`, `PASSWORD_COST=12`, and `CORS_ORIGINS` to the exact frontend Railway domain(s).
+4. Create the frontend service with **root directory** the repository root.
+5. Set `VITE_API_URL=https://<api-domain>/api/v1` on the frontend service.
+6. Redeploy both services after adding the final domains.
+7. Use the backend Railway shell to run migrations and create the first owner:
+
+   ```sh
+   npm run migrate
+   npm run admin:create -- --email owner@example.com --name "Site Owner"
+   ```
+
+The first administrator password must be entered in the Railway shell prompt; never put it in a repository or deployment command.
+
 ## Vercel frontend
 
 1. Import the repository in Vercel and select **Vite**. Keep the project root at the repository root.
