@@ -63,7 +63,7 @@ async function main(): Promise<void> {
 
     await db.query(
       `INSERT INTO activity_logs (admin_id, action, entity_type, entity_id, summary)
-       VALUES ($1, 'admin_created', 'admin_user', $1, $2)`,
+       VALUES ($1, 'admin_created', 'admin_user', $1::text, $2)`,
       [result.rows[0].id, `Admin account created for ${email}`],
     );
 
