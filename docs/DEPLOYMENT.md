@@ -2,7 +2,7 @@
 
 ## Railway deployment
 
-The repository includes `railway.json` at the frontend root and in `backend/` for two Railway services.
+The repository includes `railway.json` at the frontend root and in `backend/` for two Railway services. Both builds direct npm's cache to `/tmp/npm-cache` to avoid lock contention with Railway's cached `node_modules/.cache`.
 
 1. Create a PostgreSQL database in the Railway project.
 2. Create the API service with **root directory** `backend`, and connect `DATABASE_URL` to the PostgreSQL variable reference.
