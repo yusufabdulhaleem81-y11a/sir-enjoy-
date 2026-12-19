@@ -1,5 +1,11 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { apiRequest } from "../api/client";
+import { achievements as demoAchievements } from "../data/achievements";
+import { careerMilestones as demoCareer } from "../data/career";
+import { contact as demoContact, socials as demoSocials } from "../data/contact";
+import { mediaItems as demoMedia } from "../data/media";
+import { profile as demoProfile } from "../data/profile";
+import { ventures as demoVentures } from "../data/ventures";
 import type {
   Achievement,
   CareerMilestone,
@@ -73,38 +79,24 @@ const enabledSections: SectionSettings = {
 
 const fallbackContent: PortfolioContent = {
   profile: {
-    name: "",
-    wordmark: "",
-    role: "",
-    heroHeadline: [],
-    heroIntro: "",
-    heroTraits: [],
-    heroImageUrl: "",
-    heroImageAlt: "",
-    aboutHeading: [],
-    aboutIntro: [],
-    philosophy: "",
-    values: [],
-    approach: [],
-    portraitUrl: "",
-    portraitAlt: "",
+    ...demoProfile,
+    heroImageUrl: "/images/hero-portrait.jpg",
+    heroImageAlt: "Demo portrait: stock photograph used as a temporary stand-in for Sir Enjoy",
+    portraitUrl: "/images/about-portrait.jpg",
+    portraitAlt: "Demo portrait: stock photograph used as a temporary stand-in for Sir Enjoy",
   },
   contact: {
-    heading: [],
-    invitation: "",
-    email: "",
-    emailSubject: "",
-    note: "",
-    socials: [],
+    ...demoContact,
+    socials: demoSocials,
   },
-  career: [],
-  ventures: [],
-  achievements: [],
-  media: [],
+  career: demoCareer,
+  ventures: demoVentures,
+  achievements: demoAchievements,
+  media: demoMedia,
   settings: {
     sections: enabledSections,
-    demoBannerEnabled: false,
-    demoBannerText: "",
+    demoBannerEnabled: true,
+    demoBannerText: "Preview only — live portfolio content is not published; all profile details are placeholders.",
     seoTitle: "Sir Enjoy",
     seoDescription: "",
   },
@@ -275,7 +267,8 @@ export function PortfolioProvider({ children }: { children: ReactNode }) {
     apiRequest<Record<string, unknown>>("/public/content")
       .then((bundle) => {
         if (!bundle.profile || !bundle.contact || !bundle.settings) {
-          throw new Error("Published portfolio content is unavailable");
+          if (active) setState({ content: fallbackContent, loading: false, offline: false });
+          return;
         }
         if (active) setState({ content: normalizeContent(bundle), loading: false, offline: false });
       })
