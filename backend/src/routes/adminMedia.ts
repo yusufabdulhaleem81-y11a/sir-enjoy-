@@ -43,7 +43,7 @@ export async function registerAdminMediaRoutes(app: FastifyInstance, ctx: Server
        LIMIT $${params.length - 1} OFFSET $${params.length}`,
       params,
     );
-    return { items: result.rows, total: Number(totalResult.rows[0]?.count ?? 0) };
+    return { items: result.rows.map((row) => ({ ...row, altText: row.alt_text, publicId: row.public_id })), total: Number(totalResult.rows[0]?.count ?? 0) };
   });
 
   app.post("/api/v1/admin/media", async (request, reply) => {
@@ -130,6 +130,18 @@ export async function registerAdminMediaRoutes(app: FastifyInstance, ctx: Server
     if (!storageConfigured(ctx.config)) {
       throw new ServiceUnavailableError("Cloudinary is not configured; the image cannot be deleted from storage.");
     }
+    const usage = await ctx.db.query(
+      `SELECT 1 FROM profiles
+       WHERE data->>'heroImageMediaId' = $1 OR data->>'portraitMediaId' = $1
+          OR draft_data->>'heroImageMediaId' = $1 OR draft_data->>'portraitMediaId' = $1
+       UNION ALL SELECT 1 FROM career_items WHERE image_media_id::text = $1 OR draft_data->>'imageMediaId' = $1
+       UNION ALL SELECT 1 FROM ventures WHERE image_media_id::text = $1 OR draft_data->>'imageMediaId' = $1
+       UNION ALL SELECT 1 FROM achievements WHERE image_media_id::text = $1 OR draft_data->>'imageMediaId' = $1
+       UNION ALL SELECT 1 FROM publications WHERE image_media_id::text = $1 OR draft_data->>'imageMediaId' = $1
+       LIMIT 1`,
+      [id],
+    );
+    if (usage.rows.length) throw new ValidationError("Replace or remove this image from drafts and published content first.");
     await destroyAsset(ctx.config, existing.rows[0].public_id);
     await ctx.db.query("DELETE FROM media_assets WHERE id = $1", [id]);
     await logActivity(ctx.db, {

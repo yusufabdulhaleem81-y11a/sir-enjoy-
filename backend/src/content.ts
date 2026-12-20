@@ -341,8 +341,22 @@ export async function getPublicBundle(db: Database): Promise<PublicContentBundle
     ),
   ]);
 
+  const published = profile.rows[0]?.data;
+  if (published) {
+    const ids = [published.heroImageMediaId, published.portraitMediaId].filter(Boolean);
+    if (ids.length) {
+      const assets = await db.query<{ id: string; url: string }>(
+        "SELECT id, url FROM media_assets WHERE id = ANY($1::uuid[])",
+        [ids],
+      );
+      const urls = new Map(assets.rows.map(({ id, url }) => [id, url]));
+      published.heroImageUrl = urls.get(String(published.heroImageMediaId)) ?? published.heroImageUrl;
+      published.portraitUrl = urls.get(String(published.portraitMediaId)) ?? published.portraitUrl;
+    }
+  }
+
   return {
-    profile: profile.rows[0]?.data ?? null,
+    profile: published ?? null,
     contact: contact.rows[0]?.data ?? null,
     settings: settings.rows[0]?.data ?? null,
     career: career.rows.map(shapeRow),

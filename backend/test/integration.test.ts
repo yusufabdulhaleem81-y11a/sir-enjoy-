@@ -12,6 +12,7 @@
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import bcrypt from "bcryptjs";
+import { createPasswordResetToken } from "../src/auth.js";
 import pg from "pg";
 import path from "node:path";
 import { after, before, describe, it } from "node:test";
@@ -264,6 +265,39 @@ describeIntegration("backend integration", () => {
       });
       assert.equal(res.status, 403);
     });
+  });
+
+  it("rejects expired and reused links, changes the password and revokes existing sessions", async () => {
+    const client = new pg.Client({ connectionString: TEST_ENV.DATABASE_URL });
+    await client.connect();
+    const email = "recovery-" + crypto.randomUUID() + "@example.com";
+    const oldPassword = crypto.randomUUID() + "A1";
+    const newPassword = crypto.randomUUID() + "B2";
+    const session: Client = {};
+    try {
+      const { rows } = await client.query(
+        "INSERT INTO admin_users (email, display_name, password_hash, role) VALUES ($1, 'Recovery Test', $2, 'owner') RETURNING id",
+        [email, await bcrypt.hash(oldPassword, 4)],
+      );
+      const signIn = (password: string) => request("POST", "/auth/login", { client: session, body: { email, password } });
+      assert.equal((await signIn(oldPassword)).status, 200);
+      const expired = createPasswordResetToken();
+      const valid = createPasswordResetToken();
+      await client.query(
+        "INSERT INTO admin_password_reset_tokens (admin_id, token_hash, expires_at) VALUES ($1, $2, now() - interval '1 minute'), ($1, $3, now() + interval '30 minutes')",
+        [rows[0].id, expired.hash, valid.hash],
+      );
+      const reset = (token: string) => request("POST", "/auth/reset-password", { body: { token, newPassword } });
+      assert.equal((await reset(expired.raw)).status, 400);
+      assert.equal((await reset(valid.raw)).status, 200);
+      assert.equal((await reset(valid.raw)).status, 400);
+      assert.equal((await request("GET", "/auth/me", { client: session })).status, 401);
+      assert.equal((await signIn(oldPassword)).status, 401);
+      assert.equal((await signIn(newPassword)).status, 200);
+    } finally {
+      await client.query("DELETE FROM admin_users WHERE email = $1", [email]);
+      await client.end();
+    }
   });
 
   describe("admin content CRUD + draft/publish", () => {

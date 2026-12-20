@@ -111,7 +111,7 @@ export async function login(
 
   if (admin.locked_until && admin.locked_until.getTime() > Date.now()) {
     throw new UnauthorizedError(
-      "Too many failed attempts. Try again in a few minutes or reset via the server admin CLI.",
+      "Too many failed attempts. Try again in a few minutes or use Forgot password to reset your password.",
     );
   }
 

@@ -102,7 +102,7 @@ export async function registerAuthRoutes(app: FastifyInstance, ctx: ServerContex
         );
         await tx.query(
           `INSERT INTO activity_logs (admin_id, action, entity_type, entity_id, summary, ip_address)
-           VALUES ($1, 'password_reset', 'admin_user', $1::text, 'Administrator password reset', $2)`,
+           VALUES ($1::uuid, 'password_reset', 'admin_user', $1::uuid::text, 'Administrator password reset', $2)`,
           [row.admin_id, request.ip],
         );
         return row.admin_id;

@@ -83,7 +83,7 @@ function Login({ onLogin }: { onLogin: (identity: AdminIdentity) => void }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [recovery, setRecovery] = useState(() => new URLSearchParams(window.location.hash.slice(1)).has("reset"));
-  const resetToken = new URLSearchParams(window.location.hash.slice(1)).get("reset") ?? "";
+  const [resetToken, setResetToken] = useState(() => new URLSearchParams(window.location.hash.slice(1)).get("reset") ?? "");
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -107,7 +107,7 @@ function Login({ onLogin }: { onLogin: (identity: AdminIdentity) => void }) {
       <PasswordRecovery
         email={email}
         token={resetToken}
-        onBack={() => setRecovery(false)}
+        onBack={() => { setResetToken(""); setRecovery(false); }}
       />
     );
   }
@@ -264,17 +264,19 @@ function PasswordRecovery({
 
 export default function Admin() {
   const [identity, setIdentity] = useState<AdminIdentity | null>(null);
-  const [checking, setChecking] = useState(() => !new URLSearchParams(window.location.hash.slice(1)).has("reset"));
+  const [resetRequested] = useState(() => new URLSearchParams(window.location.hash.slice(1)).has("reset"));
+  const [checking, setChecking] = useState(!resetRequested);
   const [authError, setAuthError] = useState("");
 
   useEffect(() => {
-    if (new URLSearchParams(window.location.hash.slice(1)).has("reset")) return;
+    if (resetRequested) return;
     let active = true;
-    apiRequest<{ admin: AdminIdentity }>("/auth/me")
+    apiRequest<{ admin: AdminIdentity }>("/auth/me", { signal: AbortSignal.timeout(8000) })
       .then(({ admin }) => {
         if (active) setIdentity(admin);
       })
       .catch((error: unknown) => {
+        if (active && !(error instanceof ApiError)) setAuthError("Session check failed. Please sign in again.");
         if (active && error instanceof ApiError && error.status !== 401) {
           setAuthError(error.message);
         }
@@ -285,7 +287,7 @@ export default function Admin() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [resetRequested]);
 
   const logout = async () => {
     await apiRequest<{ ok: boolean }>("/auth/logout", { method: "POST" });
@@ -831,10 +833,15 @@ function RecordForm({
               {field.options?.map((option) => <option key={option}>{option}</option>)}
             </select>
           ) : field.kind === "media" ? (
+            <>
             <select className={adminStyles.input} value={String(values[field.key] ?? "")} onChange={(event) => onChange(field.key, event.target.value || null)}>
-              <option value="">No library image selected</option>
+              <option value="">No library image (use URL if provided)</option>
               {media.map((asset) => <option key={String(asset.id)} value={String(asset.id)}>{String(asset.altText || asset.publicId || asset.id)}</option>)}
             </select>
+            {media.filter((asset) => asset.id === values[field.key]).map((asset) => (
+              <img key={String(asset.id)} src={String(asset.url)} alt={String(asset.altText || "Selected image")} className="mt-2 h-36 max-w-full rounded-lg object-contain" />
+            ))}
+            </>
           ) : field.kind === "textarea" || field.kind === "lines" ? (
             <textarea
               className={`${adminStyles.input} min-h-28 resize-y`}
@@ -1348,6 +1355,13 @@ function Enquiries({ onUnread }: { onUnread: (count: number) => void }) {
 function MediaLibrary() {
   const [items, setItems] = useState<Record<string, unknown>[]>([]);
   const [file, setFile] = useState<File | null>(null);
+  const [preview, setPreview] = useState("");
+  useEffect(() => {
+    if (!file) return;
+    const url = URL.createObjectURL(file);
+    setPreview(url);
+    return () => URL.revokeObjectURL(url);
+  }, [file]);
   const [query, setQuery] = useState("");
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState("");
@@ -1382,7 +1396,7 @@ function MediaLibrary() {
       await apiRequest("/admin/media", { method: "POST", body: formData });
       setFile(null);
       form.reset();
-      setNotice("Image uploaded and saved to the media library.");
+      setNotice("Image saved. Select it in the relevant section, save the draft and publish.");
       await load();
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Image upload failed.");
@@ -1419,6 +1433,7 @@ function MediaLibrary() {
       <Panel>
         <h2 className="font-serif text-xl">Upload an image</h2>
         <p className="mt-1 text-sm text-[#786d64]">JPEG, PNG, WebP or AVIF. Maximum size is set by the server.</p>
+        {file && preview && <img className="mt-4 h-40 max-w-full rounded-xl object-contain" src={preview} alt={file.name} />}
         <form className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-end" onSubmit={upload}>
           <label className="block flex-1"><span className={adminStyles.label}>Image file</span><input className={adminStyles.input} type="file" accept="image/jpeg,image/png,image/webp,image/avif" required onChange={(event) => setFile(event.target.files?.[0] ?? null)} /></label>
           <button className={adminStyles.button} type="submit" disabled={!file || uploading}><Upload size={15} />{uploading ? "Uploading…" : "Upload image"}</button>

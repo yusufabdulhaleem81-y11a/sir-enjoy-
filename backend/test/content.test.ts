@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { COLLECTION_FIELDS, payloadToValues, toDbPayload, type CollectionKey } from "../src/content.js";
+import { getPublicBundle, COLLECTION_FIELDS, payloadToValues, toDbPayload, type CollectionKey } from "../src/content.js";
 
 describe("collection payload mapping", () => {
   it("preserves career highlight arrays for PostgreSQL jsonb columns", () => {
@@ -31,4 +31,17 @@ describe("collection payload mapping", () => {
     const allowed: CollectionKey[] = ["career", "ventures", "achievements", "publications"];
     assert.deepEqual(Object.keys(COLLECTION_FIELDS).sort(), [...allowed].sort());
   });
+});
+
+it("resolves the published profile photo and preserves a separate portrait URL", async () => {
+  const db = {
+    query: async (sql: string) => {
+      if (sql.includes("FROM profiles")) return { rows: [{ data: { heroImageMediaId: "asset", portraitUrl: "/portrait.jpg" } }] };
+      if (sql.includes("FROM media_assets")) return { rows: [{ id: "asset", url: "/home.jpg" }] };
+      return { rows: [] };
+    },
+  };
+  const result = await getPublicBundle(db as unknown as Parameters<typeof getPublicBundle>[0]);
+  assert.equal(result.profile?.heroImageUrl, "/home.jpg");
+  assert.equal(result.profile?.portraitUrl, "/portrait.jpg");
 });
