@@ -1,11 +1,5 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { apiRequest } from "../api/client";
-import { achievements as demoAchievements } from "../data/achievements";
-import { careerMilestones as demoCareer } from "../data/career";
-import { contact as demoContact, socials as demoSocials } from "../data/contact";
-import { mediaItems as demoMedia } from "../data/media";
-import { profile as demoProfile } from "../data/profile";
-import { ventures as demoVentures } from "../data/ventures";
 import type {
   Achievement,
   CareerMilestone,
@@ -79,26 +73,40 @@ const enabledSections: SectionSettings = {
 
 const fallbackContent: PortfolioContent = {
   profile: {
-    ...demoProfile,
-    heroImageUrl: "/images/hero-portrait.jpg",
-    heroImageAlt: "Demo portrait: stock photograph used as a temporary stand-in for Sir Enjoy",
-    portraitUrl: "/images/about-portrait.jpg",
-    portraitAlt: "Demo portrait: stock photograph used as a temporary stand-in for Sir Enjoy",
+    name: "Sir Enjoy",
+    wordmark: "SIR ENJOY",
+    role: "Chief Executive Officer",
+    heroHeadline: ["Sir Enjoy.", "Executive leadership."],
+    heroIntro: "For professional enquiries, contact Sir Enjoy directly using the form below.",
+    heroTraits: [],
+    heroImageUrl: "",
+    heroImageAlt: "Official portrait of Sir Enjoy",
+    aboutHeading: ["Profile &", "leadership."],
+    aboutIntro: [],
+    philosophy: "",
+    values: [],
+    approach: [],
+    portraitUrl: "",
+    portraitAlt: "Official portrait of Sir Enjoy",
   },
   contact: {
-    ...demoContact,
-    socials: demoSocials,
+    heading: ["A direct", "conversation."],
+    invitation: "For professional enquiries, please use the secure contact form.",
+    email: "",
+    emailSubject: "",
+    note: "",
+    socials: [],
   },
-  career: demoCareer,
-  ventures: demoVentures,
-  achievements: demoAchievements,
-  media: demoMedia,
+  career: [],
+  ventures: [],
+  achievements: [],
+  media: [],
   settings: {
     sections: enabledSections,
-    demoBannerEnabled: true,
-    demoBannerText: "Preview only — live portfolio content is not published; all profile details are placeholders.",
-    seoTitle: "Sir Enjoy",
-    seoDescription: "",
+    demoBannerEnabled: false,
+    demoBannerText: "",
+    seoTitle: "Sir Enjoy | Executive Portfolio",
+    seoDescription: "The professional portfolio of Sir Enjoy.",
   },
 };
 
@@ -280,7 +288,15 @@ export function PortfolioProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  const value = useMemo(() => state, [state]);
+  const value = useMemo(() => {
+    const content = state.content.settings.demoBannerEnabled ? fallbackContent : state.content;
+    const sections = { ...content.settings.sections };
+    sections.about &&= Boolean(content.profile.aboutIntro.length || content.profile.philosophy || content.profile.values.length || content.profile.approach.length);
+    for (const key of ["career", "ventures", "achievements", "media"] as const) {
+      sections[key] &&= content[key].length > 0;
+    }
+    return { ...state, content: { ...content, settings: { ...content.settings, sections } } };
+  }, [state]);
   return <PortfolioContext.Provider value={value}>{children}</PortfolioContext.Provider>;
 }
 

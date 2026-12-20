@@ -48,7 +48,9 @@ export async function registerAdminMediaRoutes(app: FastifyInstance, ctx: Server
 
   app.post("/api/v1/admin/media", async (request, reply) => {
     if (!storageConfigured(ctx.config)) {
-      throw new ServiceUnavailableError("Image storage is not configured on the server.");
+      throw new ServiceUnavailableError(
+        "Cloudinary image storage is not configured on the server. Set CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY and CLOUDINARY_API_SECRET.",
+      );
     }
     const file = await request.file({
       limits: { fileSize: ctx.config.upload.maxBytes, files: 1, fields: 0 },

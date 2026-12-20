@@ -4,6 +4,7 @@ import type { AchievementCategory } from "../../types/content";
 import { SectionHeading } from "../../components/SectionHeading/SectionHeading";
 import { Reveal } from "../../components/Reveal/Reveal";
 import { DemoTag } from "../../components/ui/DemoTag";
+import { ContentPlaceholder } from "../../components/ui/ContentPlaceholder";
 
 const categoryIcon: Record<AchievementCategory, typeof Trophy> = {
   Award: Trophy,
@@ -25,7 +26,7 @@ export function Achievements() {
       <div className="site-container">
         <SectionHeading
           eyebrow="Achievements & Recognition"
-          lines={["Recognition earned", "along the way."]}
+          lines={["Recognition &", "milestones."]}
           description={isDemo
             ? "Awards, certifications, milestones and honours. This section demonstrates the treatment — every entry is a labelled placeholder."
             : "Awards, certifications, milestones and honours."}
@@ -41,12 +42,18 @@ export function Achievements() {
           </Reveal>
         )}
 
-        <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {achievements.map((item, index) => {
-            const Icon = categoryIcon[item.category];
-            return (
-              <Reveal key={item.title} delay={(index % 3) * 0.08} className="h-full">
-                <article className="flex h-full flex-col rounded-2xl border border-sand/10 bg-espresso/60 p-7 transition-colors duration-500 hover:border-bronze/40">
+        {achievements.length === 0 ? (
+          <ContentPlaceholder
+            title="Recognition details pending verification"
+            description="Awards, certifications and milestones will be added when their details are confirmed."
+          />
+        ) : (
+          <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {achievements.map((item, index) => {
+              const Icon = categoryIcon[item.category];
+              return (
+                <Reveal key={item.title} delay={(index % 3) * 0.08} className="h-full">
+                  <article className="flex h-full flex-col rounded-2xl border border-sand/10 bg-espresso/60 p-7 transition-colors duration-500 hover:border-bronze/40">
                   <div className="flex items-center justify-between gap-3">
                     <span
                       aria-hidden="true"
@@ -69,11 +76,12 @@ export function Achievements() {
                   <p className="mt-4 flex-1 text-sm leading-relaxed text-sand/65">
                     {item.description}
                   </p>
-                </article>
-              </Reveal>
-            );
-          })}
-        </div>
+                  </article>
+                </Reveal>
+              );
+            })}
+          </div>
+        )}
       </div>
     </section>
   );

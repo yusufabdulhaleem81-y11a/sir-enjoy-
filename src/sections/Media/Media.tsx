@@ -5,6 +5,7 @@ import { Reveal } from "../../components/Reveal/Reveal";
 import { DemoTag } from "../../components/ui/DemoTag";
 import { SmartImage } from "../../components/ui/SmartImage";
 import type { MediaItem } from "../../types/content";
+import { ContentPlaceholder } from "../../components/ui/ContentPlaceholder";
 
 function CategoryChip({ category }: { category: MediaItem["category"] }) {
   return (
@@ -51,16 +52,23 @@ export function Media() {
       <div className="site-container">
         <SectionHeading
           eyebrow="Media & Publications"
-          lines={["In the press and", "on the stage."]}
+          lines={["Media &", "publications."]}
           description={isDemo
             ? "Interviews, articles, publications, speaking engagements and press features. Every item below is a labelled demo entry with a placeholder link."
-            : "Interviews, articles, publications, speaking engagements and press features."}
+            : "Selected interviews, publications and public appearances."}
         />
 
-        {/* Featured item */}
-        {featured && (
-          <Reveal className="mt-16 md:mt-20">
-            <article className="group grid overflow-hidden rounded-2xl border border-sand/10 bg-walnut/40 transition-colors duration-500 hover:border-bronze/40 lg:grid-cols-2">
+        {mediaItems.length === 0 ? (
+          <ContentPlaceholder
+            title="Public appearances pending verification"
+            description="Confirmed interviews, publications and speaking engagements will be added here."
+          />
+        ) : (
+          <>
+            {/* Featured item */}
+            {featured && (
+              <Reveal className="mt-16 md:mt-20">
+                <article className="group grid overflow-hidden rounded-2xl border border-sand/10 bg-walnut/40 transition-colors duration-500 hover:border-bronze/40 lg:grid-cols-2">
               <div className="relative overflow-hidden">
                 <SmartImage
                   src={featured.image}
@@ -90,15 +98,15 @@ export function Media() {
                   <ExternalLink url={featured.url} title={featured.title} isDemo={isDemo} />
                 </div>
               </div>
-            </article>
-          </Reveal>
-        )}
+                </article>
+              </Reveal>
+            )}
 
-        {/* Remaining items */}
-        <div className="mt-8 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
-          {rest.map((item, index) => (
-            <Reveal key={item.title} delay={(index % 3) * 0.08} className="h-full">
-              <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-sand/10 bg-espresso/60 transition-colors duration-500 hover:border-bronze/40">
+            {/* Remaining items */}
+            <div className="mt-8 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+              {rest.map((item, index) => (
+                <Reveal key={item.title} delay={(index % 3) * 0.08} className="h-full">
+                  <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-sand/10 bg-espresso/60 transition-colors duration-500 hover:border-bronze/40">
                 <div className="relative overflow-hidden">
                   <SmartImage
                     src={item.image}
@@ -127,10 +135,12 @@ export function Media() {
                     <ExternalLink url={item.url} title={item.title} isDemo={isDemo} />
                   </div>
                 </div>
-              </article>
-            </Reveal>
-          ))}
-        </div>
+                  </article>
+                </Reveal>
+              ))}
+            </div>
+          </>
+        )}
       </div>
     </section>
   );

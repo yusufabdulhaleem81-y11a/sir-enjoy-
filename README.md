@@ -25,7 +25,7 @@ docs/                Architecture, API, deployment and testing guides
 public/images/       Approved demo photography and local SVG fallback
 ```
 
-The public website contains Home, About, Career Journey, Ventures & Businesses, Achievements, Media & Publications, Contact and Footer. Published CMS data is loaded from the API; the explicitly labelled local concept data remains a fallback when the API is unavailable.
+The public website contains Home, About, Career Journey, Ventures & Businesses, Achievements, Media & Publications, Contact and Footer. Published CMS data is loaded from the API; when the API responds but published profile content is missing, the explicitly labelled local concept content is shown as a preview. If the API cannot be reached, an availability message is shown.
 
 ## Local development
 
@@ -57,7 +57,7 @@ Prerequisites: Node.js 22.12+ and npm 10+. PostgreSQL is required for the backen
    npm run admin:create -- --email owner@example.com --name "Site Owner"
    ```
 
-   The initial-admin CLI prompts for the password without echoing it. Use only a verified admin email and a unique password. `seed:demo` writes clearly labelled placeholder content and should not be used to represent verified biography or business history.
+   The initial-admin CLI prompts for the password without echoing it; for non-interactive provisioning (CI, servers without a TTY) set `ADMIN_INITIAL_PASSWORD` instead. Use only a verified admin email and a unique password. `seed:demo` writes clearly labelled placeholder content and should not be used to represent verified biography or business history.
 
 4. Run the API in a second terminal:
 
@@ -91,7 +91,7 @@ Unit tests run without PostgreSQL. Set `TEST_DATABASE_URL` and `TEST_ADMIN_PASSW
 - Frontend: `VITE_API_URL` (public API URL ending with `/api/v1`).
 - Backend: see [`backend/.env.example`](./backend/.env.example) for database, origin, cookie, rate-limit, upload, Cloudinary and SMTP variables.
 - Cloudinary uploads remain unavailable until all three server variables (`CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`) are configured.
-- SMTP email alerts are optional. Enquiries are stored first; no message is represented as delivered unless the SMTP provider accepts it.
+- SMTP is required for password-reset emails; enquiry email alerts are optional. Enquiries are stored first; no message is represented as delivered unless the SMTP provider accepts it.
 - Admin credentials are created with the CLI and are never embedded in the repository or frontend.
 
 ## Deployment

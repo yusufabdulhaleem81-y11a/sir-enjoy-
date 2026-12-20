@@ -37,8 +37,22 @@ const optionalText = z
 const externalUrl = z
   .union([z.literal(""), z.string().trim().url()])
   .refine(
-    (value) => value === "" || /^(https?:)?\/\//i.test(value),
-    "URL must start with http://, https:// or //",
+    (value) => value === "" || /^https?:\/\//i.test(value),
+    "URL must start with http:// or https://",
+  )
+  .optional()
+  .nullable()
+  .transform((value) => (value === "" ? null : (value ?? null)));
+
+/** Image URLs may be absolute http(s) URLs (e.g. Cloudinary) or safe root-relative paths (e.g. /images/hero-portrait.jpg). */
+const imagePathOrUrl = z
+  .union([z.literal(""), z.string().trim().max(2048)])
+  .refine(
+    (value) =>
+      value === "" ||
+      (/^https?:\/\/\S+$/i.test(value)) ||
+      (/^\/(?!\/)[A-Za-z0-9._/-]+$/.test(value) && !value.includes("..")),
+    "Image URL must be an http(s) URL or a site-relative path such as /images/...",
   )
   .optional()
   .nullable()
@@ -55,7 +69,7 @@ export const careerItemInput = z
     summary: longText,
     highlights: z.array(mediumText).max(8),
     imageMediaId: id.nullable(),
-    imageUrl: externalUrl,
+    imageUrl: imagePathOrUrl,
     imageAlt: mediumText,
     sortOrder: z.number().int().min(0).max(9999),
   })
@@ -69,7 +83,7 @@ export const ventureInput = z
     description: longText,
     website: externalUrl,
     imageMediaId: id.nullable(),
-    imageUrl: externalUrl,
+    imageUrl: imagePathOrUrl,
     imageAlt: mediumText,
     sortOrder: z.number().int().min(0).max(9999),
   })
@@ -83,7 +97,7 @@ export const achievementInput = z
     category: z.enum(ACHIEVEMENT_CATEGORIES),
     description: longText,
     imageMediaId: id.nullable(),
-    imageUrl: externalUrl,
+    imageUrl: imagePathOrUrl,
     imageAlt: mediumText,
     sortOrder: z.number().int().min(0).max(9999),
   })
@@ -114,7 +128,7 @@ export const profileInput = z
     heroIntro: longText,
     heroTraits: z.array(mediumText).max(6),
     heroImageMediaId: id.nullable(),
-    heroImageUrl: externalUrl,
+    heroImageUrl: imagePathOrUrl,
     heroImageAlt: mediumText,
     aboutHeading: z.array(mediumText).length(2),
     aboutIntro: z.array(longText).max(10),
@@ -126,7 +140,7 @@ export const profileInput = z
       .array(z.object({ step: mediumText, title: mediumText, description: longText }).strict())
       .max(8),
     portraitMediaId: id.nullable(),
-    portraitUrl: externalUrl,
+    portraitUrl: imagePathOrUrl,
     portraitAlt: mediumText,
   })
   .strict();
@@ -183,8 +197,8 @@ export const enquiryInput = z
     enquiryType: baseString(80, "Enquiry type").refine((v) => v.trim().length >= 1, "Enquiry type is required"),
     subject: baseString(200, "Subject").refine((v) => v.trim().length >= 1, "Subject is required"),
     message: baseString(5000, "Message").refine((v) => v.trim().length >= 10, "Message must be at least 10 characters"),
-    /** Honeypot — bots fill this, humans never see it. Must be empty. */
-    _company: z.literal("").optional(),
+    /** Honeypot — bots fill this, humans never see it. Non-empty values are silently discarded by the route handler. */
+    _company: z.string().max(500).optional(),
   })
   .strict();
 
@@ -192,6 +206,23 @@ export const loginInput = z
   .object({
     email: z.string().trim().toLowerCase().email().max(254),
     password: z.string().min(1, "Password is required").max(200),
+  })
+  .strict();
+
+export const forgotPasswordInput = z
+  .object({
+    email: z.string().trim().toLowerCase().email().max(254),
+  })
+  .strict();
+
+export const resetPasswordInput = z
+  .object({
+    token: z.string().min(32).max(128).regex(/^[A-Za-z0-9_-]+$/),
+    newPassword: z
+      .string()
+      .min(10, "New password must be at least 10 characters")
+      .max(200)
+      .refine((value) => /[a-z]/i.test(value) && /[0-9]/.test(value), "Include letters and numbers"),
   })
   .strict();
 

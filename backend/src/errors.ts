@@ -124,10 +124,34 @@ export function registerErrorHandler(app: FastifyInstance): void {
       return;
     }
 
-    // Fastify JSON schema / malformed body
+    // Fastify JSON schema / malformed body / unsupported media type
     if (error.validation) {
       void reply.status(400).send({
         error: { code: "validation_error", message: "Invalid request", details: { _: error.message } },
+      });
+      return;
+    }
+
+    if (typeof error.statusCode === "number" && error.statusCode >= 400 && error.statusCode < 500) {
+      const codeByStatus: Record<number, string> = {
+        400: "bad_request",
+        401: "unauthorized",
+        403: "forbidden",
+        404: "not_found",
+        405: "method_not_allowed",
+        409: "conflict",
+        415: "unsupported_media_type",
+        422: "unprocessable_entity",
+      };
+      const messageByStatus: Record<number, string> = {
+        400: "Malformed request body",
+        415: "Unsupported content type",
+      };
+      void reply.status(error.statusCode).send({
+        error: {
+          code: codeByStatus[error.statusCode] ?? "bad_request",
+          message: messageByStatus[error.statusCode] ?? error.message,
+        },
       });
       return;
     }

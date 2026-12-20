@@ -4,6 +4,7 @@ import { SectionHeading } from "../../components/SectionHeading/SectionHeading";
 import { Reveal } from "../../components/Reveal/Reveal";
 import { DemoTag } from "../../components/ui/DemoTag";
 import { SmartImage } from "../../components/ui/SmartImage";
+import { ContentPlaceholder } from "../../components/ui/ContentPlaceholder";
 
 export function Ventures() {
   const { content } = usePortfolio();
@@ -18,16 +19,22 @@ export function Ventures() {
       <div className="site-container">
         <SectionHeading
           eyebrow="Ventures & Businesses"
-          lines={["Companies and", "initiatives."]}
+          lines={["Business &", "ventures."]}
           description={isDemo
             ? "Businesses, ventures and initiatives associated with Sir Enjoy. The cards below are labelled demo entries showing how each venture will be presented."
             : "Businesses, ventures and initiatives associated with Sir Enjoy."}
         />
 
-        <div className="mt-16 grid gap-8 md:mt-20 md:grid-cols-2">
-          {ventures.map((venture, index) => (
-            <Reveal key={venture.name} delay={(index % 2) * 0.1} className="h-full">
-              <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-sand/10 bg-walnut/40 transition-colors duration-500 hover:border-bronze/40">
+        {ventures.length === 0 ? (
+          <ContentPlaceholder
+            title="Business information pending verification"
+            description="Confirmed companies, roles and initiatives will be presented here once the details are approved."
+          />
+        ) : (
+          <div className="mt-16 grid gap-8 md:mt-20 md:grid-cols-2">
+            {ventures.map((venture, index) => (
+              <Reveal key={venture.name} delay={(index % 2) * 0.1} className="h-full">
+                <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-sand/10 bg-walnut/40 transition-colors duration-500 hover:border-bronze/40">
                 <div className="relative overflow-hidden">
                   <SmartImage
                     src={venture.image}
@@ -81,10 +88,11 @@ export function Ventures() {
                     )}
                   </div>
                 </div>
-              </article>
-            </Reveal>
-          ))}
-        </div>
+                </article>
+              </Reveal>
+            ))}
+          </div>
+        )}
       </div>
     </section>
   );

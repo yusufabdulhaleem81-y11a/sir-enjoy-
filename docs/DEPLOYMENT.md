@@ -37,8 +37,8 @@ Set or verify the following environment values in Render:
 - `NODE_ENV=production`, `COOKIE_SECURE=true`, `COOKIE_SAME_SITE=none`, `TRUST_PROXY=true`, `PASSWORD_COST=12`.
 - `CORS_ORIGINS`: comma-separated exact production frontend origins only; remove the example domain.
 - For media uploads: `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`, optionally `CLOUDINARY_FOLDER`.
-- For email notifications: `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, optional `SMTP_USER`/`SMTP_PASS`, `EMAIL_FROM`, and `ENQUIRY_NOTIFICATION_EMAIL`.
-- Optional `FRONTEND_URL` for integrations that need the frontend address.
+- For password-reset email and optional enquiry notifications: `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, optional `SMTP_USER`/`SMTP_PASS`, and `EMAIL_FROM`. Set `FRONTEND_URL` to the exact public site URL so reset links open the deployed admin page.
+- `ENQUIRY_NOTIFICATION_EMAIL` is only required for enquiry alerts; it is not used for password resets.
 
 Use Render's private database connection string when the API and database share a region. Never put database, Cloudinary, SMTP, or admin credentials into Vercel variables or frontend code.
 
@@ -48,7 +48,7 @@ For cross-origin Vercel/Render hosting, production session cookies require HTTPS
 
 Apply migrations by starting the service or running `npm run migrate` from `backend/` with production `DATABASE_URL`. Create the first owner with `npm run admin:create -- --email owner@example.com --name "Site Owner"` in an interactive terminal; the CLI prompts for the password without echoing it. For non-interactive provisioning, set `ADMIN_INITIAL_PASSWORD` in the one-off process environment and run the same CLI command; never use a password command-line argument or commit credentials.
 
-After creating the admin, remove any temporary provisioning environment variable, sign in at `/admin`, change the password if required, and replace demo content with verified information before public launch.
+After creating the admin, remove any temporary provisioning environment variable, sign in at `/admin`, change the password if required, and replace demo content with verified information before public launch. The admin sign-in page includes a password-reset flow; it requires working SMTP settings and sends a single-use link that expires after 30 minutes.
 
 ## Deployment status
 

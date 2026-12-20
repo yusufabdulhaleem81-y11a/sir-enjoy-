@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "description": "Executive personal brand portfolio for Sir Enjoy (concept demo)",
+  "description": "Executive personal brand portfolio for Sir Enjoy",
   "engines": {
     "node": ">=22.12.0"
   },

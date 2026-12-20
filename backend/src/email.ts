@@ -22,6 +22,40 @@ export interface NewEnquiryNotification {
   createdAt: Date;
 }
 
+export async function sendPasswordResetEmail(
+  config: AppConfig,
+  email: string,
+  resetUrl: string,
+): Promise<void> {
+  if (!config.smtp) {
+    throw new Error("SMTP is not configured");
+  }
+
+  const transporter = nodemailer.createTransport({
+    host: config.smtp.host,
+    port: config.smtp.port,
+    secure: config.smtp.secure,
+    auth: config.smtp.user && config.smtp.pass ? { user: config.smtp.user, pass: config.smtp.pass } : undefined,
+  });
+  const safeUrl = escapeHtml(resetUrl);
+
+  await transporter.sendMail({
+    from: config.smtp.from,
+    to: email,
+    subject: "Reset your Sir Enjoy portfolio admin password",
+    text: [
+      "A password reset was requested for your Sir Enjoy portfolio administrator account.",
+      "",
+      `Use this link within 30 minutes: ${resetUrl}`,
+      "",
+      "If you did not request this, you can ignore this email.",
+    ].join("\n"),
+    html: `<p>A password reset was requested for your Sir Enjoy portfolio administrator account.</p>
+<p><a href="${safeUrl}">Reset your password</a></p>
+<p>This link expires in 30 minutes. If you did not request this, you can ignore this email.</p>`,
+  });
+}
+
 function escapeHtml(value: string): string {
   return value
     .replace(/&/g, "&amp;")

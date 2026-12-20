@@ -2,8 +2,8 @@ import { Compass, Gem, Landmark, Quote, Users } from "lucide-react";
 import { usePortfolio } from "../../content/PortfolioProvider";
 import { SectionHeading } from "../../components/SectionHeading/SectionHeading";
 import { Reveal } from "../../components/Reveal/Reveal";
-import { SmartImage } from "../../components/ui/SmartImage";
 import { DemoTag } from "../../components/ui/DemoTag";
+import { ProfilePortrait } from "../../components/ui/ProfilePortrait";
 
 const valueIcons = [Compass, Users, Gem, Landmark];
 
@@ -25,20 +25,14 @@ export function About() {
                 aria-hidden="true"
                 className="absolute -bottom-4 -left-4 size-16 rounded-bl-[30px] border-b-2 border-l-2 border-bronze/70"
               />
-              <div className="relative overflow-hidden rounded-[24px] border border-sand/10">
-                <SmartImage
-                  src={profile.portraitUrl}
-                  alt={profile.portraitAlt}
-                  className="aspect-[5/6] w-full object-cover"
-                />
-                <div
-                  aria-hidden="true"
-                  className="absolute inset-0 bg-gradient-to-t from-espresso/70 via-transparent to-transparent"
-                />
-              </div>
+              <ProfilePortrait
+                src={profile.portraitUrl}
+                alt={profile.portraitAlt}
+                className="aspect-[4/5] w-full rounded-[24px] border border-sand/10"
+              />
               {content.settings.demoBannerEnabled && (
                 <p className="mt-4 text-[10px] font-bold tracking-[0.2em] text-charcoal uppercase">
-                  Demo portrait — stock photography, not Sir Enjoy
+                  Placeholder portrait — replace with an approved photograph
                 </p>
               )}
             </Reveal>
@@ -49,34 +43,38 @@ export function About() {
         <div className="lg:col-span-7">
           <SectionHeading eyebrow="About" lines={profile.aboutHeading} />
 
-          <div className="mt-10 space-y-6">
-            {profile.aboutIntro.map((paragraph, index) => (
-              <Reveal key={paragraph} delay={index * 0.08}>
-                <p className="max-w-2xl text-base leading-relaxed text-sand/70 md:text-lg">
-                  {paragraph}
-                </p>
-              </Reveal>
-            ))}
-          </div>
+          {profile.aboutIntro.length > 0 && (
+            <div className="mt-10 space-y-6">
+              {profile.aboutIntro.map((paragraph, index) => (
+                <Reveal key={paragraph} delay={index * 0.08}>
+                  <p className="max-w-2xl text-base leading-relaxed text-sand/70 md:text-lg">
+                    {paragraph}
+                  </p>
+                </Reveal>
+              ))}
+            </div>
+          )}
 
           {/* Personal philosophy */}
-          <Reveal className="relative mt-12">
-            <Quote
-              aria-hidden="true"
-              className="absolute -top-3 -left-1 size-8 -scale-x-100 text-bronze/40"
-            />
-            <blockquote className="border-l-2 border-bronze/60 pl-8">
-              <p className="font-display text-2xl leading-snug text-sand/90 italic md:text-[1.75rem]">
-                {profile.philosophy}
-              </p>
-              <footer className="mt-4 text-xs font-bold tracking-[0.24em] text-bronze uppercase">
-                {profile.name}{content.settings.demoBannerEnabled ? " — placeholder philosophy" : ""}
-              </footer>
-            </blockquote>
-          </Reveal>
+          {profile.philosophy && (
+            <Reveal className="relative mt-12">
+              <Quote
+                aria-hidden="true"
+                className="absolute -top-3 -left-1 size-8 -scale-x-100 text-bronze/40"
+              />
+              <blockquote className="border-l-2 border-bronze/60 pl-8">
+                <p className="font-display text-2xl leading-snug text-sand/90 italic md:text-[1.75rem]">
+                  {profile.philosophy}
+                </p>
+                <footer className="mt-4 text-xs font-bold tracking-[0.24em] text-bronze uppercase">
+                  {profile.name}
+                </footer>
+              </blockquote>
+            </Reveal>
+          )}
 
           {/* Professional values */}
-          <div className="mt-14">
+          {profile.values.length > 0 && <div className="mt-14">
             <Reveal>
               <h3 className="text-xs font-bold tracking-[0.28em] text-bronze uppercase">
                 Professional values
@@ -105,10 +103,10 @@ export function About() {
                 );
               })}
             </div>
-          </div>
+          </div>}
 
           {/* Leadership approach */}
-          <div className="mt-14">
+          {profile.approach.length > 0 && <div className="mt-14">
             <Reveal>
               <h3 className="text-xs font-bold tracking-[0.28em] text-bronze uppercase">
                 Leadership approach
@@ -139,7 +137,7 @@ export function About() {
                 </Reveal>
               ))}
             </ol>
-          </div>
+          </div>}
 
           {content.settings.demoBannerEnabled && (
             <Reveal className="mt-12">

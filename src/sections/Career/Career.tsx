@@ -6,6 +6,7 @@ import { SectionHeading } from "../../components/SectionHeading/SectionHeading";
 import { Reveal } from "../../components/Reveal/Reveal";
 import { DemoTag } from "../../components/ui/DemoTag";
 import { SmartImage } from "../../components/ui/SmartImage";
+import { ContentPlaceholder } from "../../components/ui/ContentPlaceholder";
 
 /**
  * CAREER JOURNEY — vertical timeline with a scroll-driven progress line and
@@ -32,13 +33,18 @@ export function Career() {
       <div className="site-container">
         <SectionHeading
           eyebrow="Career Journey"
-          lines={["A path defined", "by building."]}
+          lines={["Experience &", "leadership."]}
           description={isDemo
             ? "Milestones, positions and organisations across the professional journey. The timeline below demonstrates the presentation style — every entry is a labelled placeholder."
             : "Milestones, positions and organisations across the professional journey."}
         />
 
-        <div className="relative mt-16 md:mt-24">
+        {careerMilestones.length === 0 ? (
+          <ContentPlaceholder
+            title="Career history pending verification"
+            description="Roles, organisations and dates will appear here once they have been confirmed."
+          />
+        ) : <div className="relative mt-16 md:mt-24">
           {/* Rail + scroll-driven progress */}
           <div
             aria-hidden="true"
@@ -112,7 +118,7 @@ export function Career() {
               );
             })}
           </ol>
-        </div>
+        </div>}
 
         {isDemo && (
           <Reveal className="mt-16 max-w-xl">

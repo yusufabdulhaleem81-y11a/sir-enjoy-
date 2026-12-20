@@ -51,6 +51,15 @@ function tokenHash(raw: string): string {
   return crypto.createHash("sha256").update(raw).digest("hex");
 }
 
+export function createPasswordResetToken(): { raw: string; hash: string } {
+  const raw = crypto.randomBytes(32).toString("base64url");
+  return { raw, hash: tokenHash(raw) };
+}
+
+export function hashPasswordResetToken(raw: string): string {
+  return tokenHash(raw);
+}
+
 const DAY_MS = 86_400_000;
 
 export function setSessionCookie(reply: FastifyReply, config: AppConfig, raw: string, absoluteExpiresAt: Date): void {

@@ -11,6 +11,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- The API contract is exercised as parsed JSON over HTTP. */
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
+import bcrypt from "bcryptjs";
 import pg from "pg";
 import path from "node:path";
 import { after, before, describe, it } from "node:test";
@@ -38,7 +39,7 @@ const TEST_ENV: Record<string, string> = {
   LOGIN_LOCK_MINUTES: "15",
   RATE_LIMIT_GLOBAL_MAX: "100000",
   RATE_LIMIT_LOGIN_MAX: "1000",
-  RATE_LIMIT_ENQUIRY_MAX: "4",
+  RATE_LIMIT_ENQUIRY_MAX: "5",
   RATE_LIMIT_ADMIN_MAX: "100000",
   UPLOAD_MAX_MB: "4",
 };
@@ -57,7 +58,8 @@ async function request(
     raw?: boolean;
   } = {},
 ): Promise<{ status: number; headers: Record<string, string>; body: any; setCookie?: string }> {
-  const headers: Record<string, string> = { "content-type": "application/json" };
+  const headers: Record<string, string> = {};
+  if (options.body !== undefined) headers["content-type"] = "application/json";
   if (options.origin !== null) headers.origin = options.origin ?? ORIGIN;
   if (options.client?.cookie) headers.cookie = options.client.cookie;
 
@@ -93,6 +95,32 @@ describeIntegration("backend integration", () => {
   let serverLogs = "";
 
   before(async () => {
+    // Ensure the disposable test admin exists with TEST_ADMIN_PASSWORD and clean state
+    // so repeated runs against the same test database remain deterministic.
+    const client = new pg.Client({ connectionString: TEST_ENV.DATABASE_URL });
+    await client.connect();
+    try {
+      const password = process.env.TEST_ADMIN_PASSWORD ?? "";
+      if (password) {
+        const hash = await bcrypt.hash(password, 4);
+        await client.query(
+          `INSERT INTO admin_users (email, display_name, password_hash, role, is_active)
+           VALUES ($1, 'Test Admin', $2, 'owner', true)
+           ON CONFLICT (email) DO UPDATE
+             SET password_hash = EXCLUDED.password_hash,
+                 display_name = EXCLUDED.display_name,
+                 is_active = true,
+                 failed_login_attempts = 0,
+                 locked_until = NULL`,
+          [TEST_ADMIN_EMAIL, hash],
+        );
+      }
+      await client.query("DELETE FROM enquiries");
+      await client.query("DELETE FROM media_assets");
+    } finally {
+      await client.end();
+    }
+
     serverProcess = spawn(
       process.execPath,
       ["--import", "tsx", path.join(BACKEND_ROOT, "src", "main.ts")],
@@ -166,6 +194,22 @@ describeIntegration("backend integration", () => {
       assert.equal(res.status, 400);
     });
 
+    it("explains that password reset is unavailable without configured SMTP", async () => {
+      const res = await request("POST", "/auth/forgot-password", {
+        body: { email: TEST_ADMIN_EMAIL },
+      });
+      assert.equal(res.status, 503);
+      assert.match(res.body.error.message, /Password reset email is not configured/);
+    });
+
+    it("rejects an invalid or expired password reset token", async () => {
+      const res = await request("POST", "/auth/reset-password", {
+        body: { token: "A".repeat(43), newPassword: "securepassword123" },
+      });
+      assert.equal(res.status, 400);
+      assert.match(res.body.error.message, /reset link is invalid or expired/);
+    });
+
     it("locks the account after repeated failures", async () => {
       // The baseline attempt above counts toward LOGIN_MAX_ATTEMPTS=3.
       await request("POST", "/auth/login", { body: { email: TEST_ADMIN_EMAIL, password: "wrong-password" } });
@@ -184,6 +228,7 @@ describeIntegration("backend integration", () => {
       await client.query("UPDATE admin_users SET failed_login_attempts = 0, locked_until = NULL WHERE email = $1", [TEST_ADMIN_EMAIL]);
       await client.end();
       const res = await request("POST", "/auth/login", {
+        client: admin,
         body: { email: TEST_ADMIN_EMAIL, password: process.env.TEST_ADMIN_PASSWORD ?? "" },
       });
       assert.equal(res.status, 200, `login failed: ${JSON.stringify(res.body)}`);
@@ -511,7 +556,7 @@ describeIntegration("backend integration", () => {
     });
 
     it("rate limits public submissions", async () => {
-      // RATE_LIMIT_ENQUIRY_MAX=4 per 10 minutes; 1 valid + 1 honeypot used 2.
+      // RATE_LIMIT_ENQUIRY_MAX=5 per 10 minutes; 1 valid + 1 invalid + 1 honeypot used 3.
       const statuses: number[] = [];
       for (let i = 0; i < 3; i += 1) {
         const res = await request("POST", "/public/enquiries", { body: { ...enquiry, email: `r${i}@tester.example`, subject: `Rate test ${i}` } });

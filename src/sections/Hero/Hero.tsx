@@ -8,7 +8,7 @@ import {
 import { usePortfolio } from "../../content/PortfolioProvider";
 import { AnimatedText } from "../../components/AnimatedText/AnimatedText";
 import { Button } from "../../components/Buttons/Button";
-import { SmartImage } from "../../components/ui/SmartImage";
+import { ProfilePortrait } from "../../components/ui/ProfilePortrait";
 import { EASE_CINEMATIC, fadeUp } from "../../animations/variants";
 
 /**
@@ -19,6 +19,7 @@ import { EASE_CINEMATIC, fadeUp } from "../../animations/variants";
 export function Hero() {
   const { content } = usePortfolio();
   const { profile } = content;
+  const { about, contact } = content.settings.sections;
   const sectionRef = useRef<HTMLElement>(null);
   const reduceMotion = useReducedMotion();
 
@@ -49,9 +50,9 @@ export function Hero() {
         </p>
       </div>
 
-      <div className="site-container relative z-10 grid items-center gap-14 pt-32 pb-24 lg:grid-cols-12 lg:gap-12 lg:pt-28 lg:pb-28">
+      <div className="site-container relative z-10 grid items-center gap-12 pt-28 pb-24 sm:pt-32 lg:grid-cols-12 lg:gap-16 lg:pt-28 lg:pb-28">
         {/* Copy */}
-        <div className="lg:col-span-7">
+        <div className="lg:col-span-6">
           <motion.div
             variants={fadeUp}
             initial="hidden"
@@ -64,7 +65,7 @@ export function Hero() {
               className="size-1.5 rounded-full bg-bronze"
             />
             <span className="text-[11px] font-bold tracking-[0.22em] text-bronze uppercase">
-              {profile.role}{content.settings.demoBannerEnabled ? " — Concept demo" : ""}
+              {profile.role}
             </span>
           </motion.div>
 
@@ -99,10 +100,10 @@ export function Hero() {
             transition={{ duration: 0.8, ease: EASE_CINEMATIC, delay: 1 }}
             className="mt-10 flex flex-wrap items-center gap-4"
           >
-            <Button href="#about">Explore the journey</Button>
-            <Button href="#contact" variant="outline">
+            {about && <Button href="#about">Explore the journey</Button>}
+            {contact && <Button href="#contact" variant="outline">
               Get in touch
-            </Button>
+            </Button>}
           </motion.div>
 
           <motion.ul
@@ -128,12 +129,12 @@ export function Hero() {
         </div>
 
         {/* Cinematic portrait */}
-        <div className="lg:col-span-5">
+        <div className="lg:col-span-6">
           <motion.div
             initial={{ opacity: 0, y: 56 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 1.2, ease: EASE_CINEMATIC, delay: 0.55 }}
-            className="relative mx-auto max-w-md lg:max-w-none"
+            className="relative mx-auto max-w-lg lg:max-w-none"
           >
             <motion.div style={{ y: parallaxPortraitY }}>
               {/* Offset frame + corner accent */}
@@ -145,38 +146,21 @@ export function Hero() {
                 aria-hidden="true"
                 className="absolute -top-4 -right-4 size-16 rounded-tr-[30px] border-t-2 border-r-2 border-bronze/70"
               />
-              <div className="relative overflow-hidden rounded-[24px] border border-sand/10 shadow-[0_40px_80px_rgba(0,0,0,0.45)]">
-                <motion.div
-                  initial={{ scale: 1.16 }}
-                  animate={{ scale: 1 }}
-                  transition={{ duration: 1.7, ease: EASE_CINEMATIC, delay: 0.55 }}
-                >
-                  <SmartImage
-                    eager
-                    src={profile.heroImageUrl}
-                    alt={profile.heroImageAlt}
-                    className="aspect-[4/5] w-full object-cover"
-                  />
-                </motion.div>
-                <div
-                  aria-hidden="true"
-                  className="absolute inset-0 bg-gradient-to-t from-espresso/75 via-transparent to-espresso/10"
-                />
-                {content.settings.demoBannerEnabled && (
-                  <p className="absolute bottom-4 left-4 rounded-full border border-sand/20 bg-espresso/60 px-3 py-1.5 text-[10px] font-bold tracking-[0.18em] text-sand/80 uppercase backdrop-blur-sm">
-                    Demo portrait — stock photo
-                  </p>
-                )}
-              </div>
+              <ProfilePortrait
+                eager
+                src={profile.heroImageUrl}
+                alt={profile.heroImageAlt}
+                className="aspect-[4/5] w-full rounded-[24px] border border-sand/10 shadow-[0_40px_80px_rgba(0,0,0,0.45)]"
+              />
             </motion.div>
           </motion.div>
         </div>
       </div>
 
-      {/* Scroll indicator */}
+      {(about || contact) && (
       <motion.a
-        href="#about"
-        aria-label="Scroll to the About section"
+        href={about ? "#about" : "#contact"}
+        aria-label="Scroll to next section"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ duration: 1, delay: 1.6 }}
@@ -199,7 +183,7 @@ export function Hero() {
             }}
           />
         </span>
-      </motion.a>
+      </motion.a>)}
     </section>
   );
 }

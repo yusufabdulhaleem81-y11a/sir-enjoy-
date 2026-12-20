@@ -40,6 +40,10 @@ const fieldClass =
 export function Contact() {
   const { content } = usePortfolio();
   const { contact } = content;
+  const contactEmail = contact.email.trim() && !contact.email.toLowerCase().endsWith(".example")
+    ? contact.email
+    : "";
+  const verifiedSocials = contact.socials.filter((social) => !social.placeholder);
   const [values, setValues] = useState(initialValues);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [submitting, setSubmitting] = useState(false);
@@ -99,14 +103,16 @@ export function Contact() {
         <div className="mx-auto mt-14 grid max-w-5xl gap-12 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
           <div>
             <Reveal>
-              <a
-                href={`mailto:${contact.email}?subject=${encodeURIComponent(contact.emailSubject)}`}
-                className="inline-flex items-center gap-3 text-sm font-bold text-bronze transition-colors hover:text-sand"
-              >
-                <Mail aria-hidden="true" className="size-4" />
-                {contact.email}
-              </a>
-              <p className="mt-4 max-w-md text-xs leading-relaxed text-charcoal">{contact.note}</p>
+              {contactEmail && (
+                <a
+                  href={`mailto:${contactEmail}?subject=${encodeURIComponent(contact.emailSubject)}`}
+                  className="inline-flex items-center gap-3 text-sm font-bold text-bronze transition-colors hover:text-sand"
+                >
+                  <Mail aria-hidden="true" className="size-4" />
+                  {contactEmail}
+                </a>
+              )}
+              {contact.note && <p className="mt-4 max-w-md text-xs leading-relaxed text-charcoal">{contact.note}</p>}
             </Reveal>
 
             <div className="mt-10 space-y-3">
@@ -122,15 +128,15 @@ export function Contact() {
               ))}
             </div>
 
-            <Reveal className="mt-8">
+            {verifiedSocials.length > 0 && <Reveal className="mt-8">
               <ul className="flex items-center gap-3" aria-label="Social media">
-                {contact.socials.map((social) => (
+                {verifiedSocials.map((social) => (
                   <li key={social.icon}>
                     <a
                       href={social.href}
                       target="_blank"
                       rel="noopener noreferrer"
-                      aria-label={`${social.label}${social.placeholder ? " (placeholder link)" : ""}`}
+                      aria-label={social.label}
                       className="grid size-12 place-items-center rounded-full border border-sand/15 text-sand/70 transition-all duration-300 hover:border-bronze hover:text-bronze"
                     >
                       <SocialIcon platform={social.icon} className="size-5" />
@@ -138,7 +144,7 @@ export function Contact() {
                   </li>
                 ))}
               </ul>
-            </Reveal>
+            </Reveal>}
           </div>
 
           <Reveal>

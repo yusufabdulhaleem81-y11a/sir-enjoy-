@@ -6,7 +6,7 @@ import multipart from "@fastify/multipart";
 import Fastify, { type FastifyInstance, type FastifyRequest } from "fastify";
 import { cookieName, loadConfig, originAllowed, type AppConfig } from "./config.js";
 import { createDatabase, type Database } from "./db.js";
-import { registerErrorHandler, ForbiddenError } from "./errors.js";
+import { registerErrorHandler, ForbiddenError, RateLimitError } from "./errors.js";
 import { requireAdmin, type AdminIdentity } from "./auth.js";
 import { runMigrations } from "./migrations.js";
 import { registerPublicRoutes } from "./routes/public.js";
@@ -114,9 +114,7 @@ export async function buildServer(options?: { config?: AppConfig }): Promise<Fas
       "x-ratelimit-limit": false,
       "x-ratelimit-remaining": false,
     },
-    errorResponseBuilder: () => ({
-      error: { code: "rate_limited", message: "Too many requests, please try again later" },
-    }),
+    errorResponseBuilder: () => new RateLimitError(),
   });
 
   const context = buildContext(config, db);

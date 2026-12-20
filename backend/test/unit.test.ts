@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { loadConfig } from "../src/config.js";
-import { enquiryInput, siteSettingsInput } from "../src/validation.js";
+import { createPasswordResetToken, hashPasswordResetToken } from "../src/auth.js";
+import { enquiryInput, forgotPasswordInput, resetPasswordInput, siteSettingsInput } from "../src/validation.js";
 import { validateImageBuffer } from "../src/storage.js";
 
 const developmentConfig = loadConfig({
@@ -80,6 +81,31 @@ describe("public input validation", () => {
       ...valid,
       sections: { ...valid.sections, contact: undefined },
     }).success, false);
+  });
+});
+
+describe("password reset", () => {
+  it("normalizes reset request emails and rejects invalid addresses", () => {
+    assert.deepEqual(forgotPasswordInput.parse({ email: "  ADMIN@example.com " }), {
+      email: "admin@example.com",
+    });
+    assert.equal(forgotPasswordInput.safeParse({ email: "not-an-email" }).success, false);
+  });
+
+  it("creates opaque one-time token material and validates reset passwords", () => {
+    const first = createPasswordResetToken();
+    const second = createPasswordResetToken();
+    assert.notEqual(first.raw, second.raw);
+    assert.equal(first.hash, hashPasswordResetToken(first.raw));
+    assert.notEqual(first.raw, first.hash);
+    assert.equal(
+      resetPasswordInput.safeParse({ token: first.raw, newPassword: "securepassword123" }).success,
+      true,
+    );
+    assert.equal(
+      resetPasswordInput.safeParse({ token: first.raw, newPassword: "short" }).success,
+      false,
+    );
   });
 });
 

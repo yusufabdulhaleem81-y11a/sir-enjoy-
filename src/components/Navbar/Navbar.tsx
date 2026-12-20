@@ -11,7 +11,7 @@ const FOCUSABLE = 'a[href], button:not([disabled])';
 
 export function Navbar() {
   const { content } = usePortfolio();
-  const socials = content.contact.socials;
+  const socials = content.contact.socials.filter((social) => !social.placeholder);
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const active = useActiveSection(navSectionIds);
@@ -235,7 +235,7 @@ export function Navbar() {
                       href={social.href}
                       target="_blank"
                       rel="noopener noreferrer"
-                      aria-label={`${social.label} (placeholder link)`}
+                      aria-label={social.label}
                       className="grid size-10 place-items-center rounded-full border border-sand/15 text-sand/70 transition-colors hover:border-bronze hover:text-bronze"
                     >
                       <SocialIcon platform={social.icon} />

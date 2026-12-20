@@ -14,7 +14,10 @@ export function Footer() {
     { id: "media", label: "Media & Publications" },
     { id: "contact", label: "Contact" },
   ].filter((link) => content.settings.sections[link.id as keyof typeof content.settings.sections]);
-  const socials = contact.socials;
+  const socials = contact.socials.filter((social) => !social.placeholder);
+  const contactEmail = contact.email.trim() && !contact.email.toLowerCase().endsWith(".example")
+    ? contact.email
+    : "";
   const year = new Date().getFullYear();
 
   return (
@@ -27,8 +30,7 @@ export function Footer() {
               {profile.wordmark}
             </p>
             <p className="mt-4 max-w-sm text-sm leading-relaxed text-sand/60">
-              {profile.role}. {profile.heroTraits.join(" · ")} — a personal
-              portfolio presenting leadership, ventures and vision.
+              {profile.role} portfolio.
             </p>
             <ul className="mt-6 flex items-center gap-3" aria-label="Social media">
               {socials.map((social) => (
@@ -37,7 +39,7 @@ export function Footer() {
                     href={social.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    aria-label={`${social.label} (placeholder link)`}
+                    aria-label={social.label}
                     className="grid size-10 place-items-center rounded-full border border-sand/15 text-sand/70 transition-colors hover:border-bronze hover:text-bronze"
                   >
                     <SocialIcon platform={social.icon} />
@@ -71,12 +73,18 @@ export function Footer() {
             <p className="text-xs font-bold tracking-[0.28em] text-bronze uppercase">
               Contact
             </p>
-            <a
-              href={`mailto:${contact.email}?subject=${encodeURIComponent(contact.emailSubject)}`}
-              className="mt-5 block text-sm break-all text-sand/65 transition-colors hover:text-bronze"
-            >
-              {contact.email}
-            </a>
+            {contactEmail ? (
+              <a
+                href={`mailto:${contactEmail}?subject=${encodeURIComponent(contact.emailSubject)}`}
+                className="mt-5 block text-sm break-all text-sand/65 transition-colors hover:text-bronze"
+              >
+                {contactEmail}
+              </a>
+            ) : (
+              <a href="#contact" className="mt-5 block text-sm text-sand/65 transition-colors hover:text-bronze">
+                Use the contact form
+              </a>
+            )}
             {content.settings.demoBannerEnabled && (
               <p className="mt-3 text-xs leading-relaxed text-charcoal">
                 Placeholder address — verified contact details will replace it

@@ -24,7 +24,7 @@ npm test
 
 Unit tests validate environment security requirements, enquiry validation, section settings and upload byte limits/type signatures. Database-backed integration tests are skipped unless `TEST_DATABASE_URL` is set.
 
-To run the integration suite, provision an isolated PostgreSQL database, apply migrations, seed demo content, and create the disposable admin `admin@sir-enjoy.example`. Create it interactively with `npm run admin:create -- --email admin@sir-enjoy.example --name "Test Admin"`; set the same password in `TEST_ADMIN_PASSWORD`. Then set:
+To run the integration suite, provision an isolated PostgreSQL database, apply migrations, seed demo content, and create the disposable admin `admin@sir-enjoy.example`. Create it interactively with `npm run admin:create -- --email admin@sir-enjoy.example --name "Test Admin"`, or non-interactively with `ADMIN_INITIAL_PASSWORD=<disposable password> npm run admin:create -- --email admin@sir-enjoy.example --name "Test Admin"`; set the same password in `TEST_ADMIN_PASSWORD`. Then set:
 
 ```text
 TEST_DATABASE_URL=postgresql://...

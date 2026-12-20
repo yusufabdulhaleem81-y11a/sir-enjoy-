@@ -82,6 +82,8 @@ function Login({ onLogin }: { onLogin: (identity: AdminIdentity) => void }) {
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [recovery, setRecovery] = useState(() => new URLSearchParams(window.location.hash.slice(1)).has("reset"));
+  const resetToken = new URLSearchParams(window.location.hash.slice(1)).get("reset") ?? "";
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -99,6 +101,16 @@ function Login({ onLogin }: { onLogin: (identity: AdminIdentity) => void }) {
       setBusy(false);
     }
   };
+
+  if (recovery) {
+    return (
+      <PasswordRecovery
+        email={email}
+        token={resetToken}
+        onBack={() => setRecovery(false)}
+      />
+    );
+  }
 
   return (
     <main className="grid min-h-svh place-items-center bg-[#f3f0ed] px-4 py-12 text-[#28221e]">
@@ -132,6 +144,13 @@ function Login({ onLogin }: { onLogin: (identity: AdminIdentity) => void }) {
               onChange={(event) => setPassword(event.target.value)}
             />
           </label>
+          <button
+            type="button"
+            className="-mt-3 text-xs font-semibold text-[#816345] hover:text-[#3a2418]"
+            onClick={() => setRecovery(true)}
+          >
+            Forgot password?
+          </button>
           <ApiNotice error={error} />
           <button type="submit" className={`${adminStyles.button} w-full`} disabled={busy}>
             {busy ? "Signing in…" : "Sign in"}
@@ -145,12 +164,111 @@ function Login({ onLogin }: { onLogin: (identity: AdminIdentity) => void }) {
   );
 }
 
+function PasswordRecovery({
+  email,
+  token,
+  onBack,
+}: {
+  email: string;
+  token: string;
+  onBack: () => void;
+}) {
+  const [address, setAddress] = useState(email);
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+  const [completed, setCompleted] = useState(false);
+  const isReset = token.length > 0;
+
+  useEffect(() => {
+    if (isReset) window.history.replaceState(null, "", window.location.pathname);
+  }, [isReset]);
+
+  const submit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setBusy(true);
+    setError("");
+    setNotice("");
+    try {
+      if (isReset) {
+        if (newPassword !== confirmPassword) {
+          setError("The passwords do not match.");
+          return;
+        }
+        await apiRequest("/auth/reset-password", {
+          method: "POST",
+          body: jsonBody({ token, newPassword }),
+        });
+        setCompleted(true);
+        setNotice("Your password has been reset. You can now sign in.");
+      } else {
+        const response = await apiRequest<{ message: string }>("/auth/forgot-password", {
+          method: "POST",
+          body: jsonBody({ email: address }),
+        });
+        setNotice(response.message);
+      }
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "Could not complete the password reset.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <main className="grid min-h-svh place-items-center bg-[#f3f0ed] px-4 py-12 text-[#28221e]">
+      <div className="w-full max-w-md rounded-2xl border border-[#e1dbd5] bg-white p-8 shadow-[0_24px_70px_rgba(47,32,23,0.12)] sm:p-10">
+        <div className="mb-8 grid size-12 place-items-center rounded-xl bg-[#3a2418] font-serif text-lg text-[#e2d4c7]">SE</div>
+        <p className="text-xs font-bold tracking-[0.22em] text-[#927253] uppercase">Sir Enjoy</p>
+        <h1 className="mt-2 font-serif text-3xl text-[#2b211b]">{isReset ? "Set a new password" : "Forgot password"}</h1>
+        <p className="mt-3 text-sm leading-relaxed text-[#746a63]">
+          {isReset
+            ? "Choose a new password for your administrator account."
+            : "Enter your administrator email and, if an active account matches, we’ll send a reset link."}
+        </p>
+        {!completed && (
+          <form className="mt-8 space-y-5" onSubmit={submit}>
+            {isReset ? (
+              <>
+                <label className="block">
+                  <span className={adminStyles.label}>New password</span>
+                  <input className={adminStyles.input} type="password" autoComplete="new-password" minLength={10} maxLength={200} required value={newPassword} onChange={(event) => setNewPassword(event.target.value)} />
+                </label>
+                <label className="block">
+                  <span className={adminStyles.label}>Confirm new password</span>
+                  <input className={adminStyles.input} type="password" autoComplete="new-password" minLength={10} maxLength={200} required value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} />
+                </label>
+              </>
+            ) : (
+              <label className="block">
+                <span className={adminStyles.label}>Email address</span>
+                <input className={adminStyles.input} type="email" autoComplete="username" maxLength={254} required value={address} onChange={(event) => setAddress(event.target.value)} />
+              </label>
+            )}
+            <ApiNotice error={error} success={notice} />
+            <button type="submit" className={`${adminStyles.button} w-full`} disabled={busy}>
+              {busy ? "Please wait…" : isReset ? "Reset password" : "Send reset link"}
+            </button>
+          </form>
+        )}
+        {completed && <ApiNotice success={notice} />}
+        <button type="button" onClick={onBack} className="mt-6 text-xs font-semibold text-[#816345] hover:text-[#3a2418]">
+          Back to sign in
+        </button>
+      </div>
+    </main>
+  );
+}
+
 export default function Admin() {
   const [identity, setIdentity] = useState<AdminIdentity | null>(null);
-  const [checking, setChecking] = useState(true);
+  const [checking, setChecking] = useState(() => !new URLSearchParams(window.location.hash.slice(1)).has("reset"));
   const [authError, setAuthError] = useState("");
 
   useEffect(() => {
+    if (new URLSearchParams(window.location.hash.slice(1)).has("reset")) return;
     let active = true;
     apiRequest<{ admin: AdminIdentity }>("/auth/me")
       .then(({ admin }) => {
@@ -991,11 +1109,11 @@ function stringList(value: unknown): string[] {
 }
 
 const defaultSettings = {
-  seoTitle: "Sir Enjoy — Technology Executive & CEO | Personal Portfolio",
-  seoDescription: "Personal portfolio and professional information.",
+  seoTitle: "Sir Enjoy | Executive Portfolio",
+  seoDescription: "The professional portfolio of Sir Enjoy.",
   sections: { home: true, about: true, career: true, ventures: true, achievements: true, media: true, contact: true, footer: true },
-  demoBannerEnabled: true,
-  demoBannerText: "Concept demo — all content is placeholder pending verification",
+  demoBannerEnabled: false,
+  demoBannerText: "",
 };
 
 function WebsiteSettings() {
@@ -1034,12 +1152,12 @@ function WebsiteSettings() {
 
   return (
     <Panel>
-      <p className="mb-5 text-sm text-[#786d64]">Manage search metadata, the concept notice and which public sections are visible.</p>
+      <p className="mb-5 text-sm text-[#786d64]">Manage search metadata, an optional site notice and which public sections are visible.</p>
       <div className="space-y-5">
         <label className="block"><span className={adminStyles.label}>SEO title</span><input className={adminStyles.input} value={settings.seoTitle} onChange={(event) => setSettings({ ...settings, seoTitle: event.target.value })} /></label>
         <label className="block"><span className={adminStyles.label}>SEO description</span><textarea className={`${adminStyles.input} min-h-24`} value={settings.seoDescription} onChange={(event) => setSettings({ ...settings, seoDescription: event.target.value })} /></label>
-        <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={settings.demoBannerEnabled} onChange={(event) => setSettings({ ...settings, demoBannerEnabled: event.target.checked })} /> Show concept/demo notice</label>
-        <label className="block"><span className={adminStyles.label}>Concept notice text</span><input className={adminStyles.input} value={settings.demoBannerText} onChange={(event) => setSettings({ ...settings, demoBannerText: event.target.value })} /></label>
+        <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={settings.demoBannerEnabled} onChange={(event) => setSettings({ ...settings, demoBannerEnabled: event.target.checked })} /> Show site notice</label>
+        <label className="block"><span className={adminStyles.label}>Site notice text</span><input className={adminStyles.input} value={settings.demoBannerText} onChange={(event) => setSettings({ ...settings, demoBannerText: event.target.value })} /></label>
         <fieldset><legend className={`${adminStyles.label} mb-3`}>Public sections</legend><div className="grid gap-3 sm:grid-cols-2">
           {Object.entries(settings.sections).map(([key, enabled]) => (
             <label key={key} className="flex items-center gap-2 rounded-lg border border-[#eee9e5] px-3 py-2 text-sm capitalize">
