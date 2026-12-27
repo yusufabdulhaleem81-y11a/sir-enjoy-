@@ -85,7 +85,7 @@ const EnvSchema = z
     RATE_LIMIT_LOGIN_MAX: integer(10, 1, 1000),
     RATE_LIMIT_ENQUIRY_MAX: integer(10, 1, 1000),
     RATE_LIMIT_ADMIN_MAX: integer(600, 10, 100000),
-    UPLOAD_MAX_MB: integer(4, 1, 10),
+    UPLOAD_MAX_MB: integer(10, 1, 10),
 
     CLOUDINARY_CLOUD_NAME: optionalSecret,
     CLOUDINARY_API_KEY: optionalSecret,

@@ -11,6 +11,11 @@ const developmentConfig = loadConfig({
   COOKIE_SECURE: "false",
   UPLOAD_MAX_MB: "1",
 });
+const defaultUploadConfig = loadConfig({
+  NODE_ENV: "test",
+  DATABASE_URL: "postgres://localhost/sir_enjoy_test",
+  COOKIE_SECURE: "false",
+});
 
 describe("environment configuration", () => {
   it("requires secure cookies and a strong password cost in production", () => {
@@ -127,6 +132,12 @@ describe("password reset", () => {
 });
 
 describe("image validation", () => {
+  it("accepts a JPEG upload larger than the old 4 MB default", () => {
+    const image = Buffer.alloc(5 * 1024 * 1024);
+    image.set([0xff, 0xd8, 0xff]);
+    assert.doesNotThrow(() => validateImageBuffer(defaultUploadConfig, "image/jpeg", image));
+  });
+
   it("rejects mismatched mime types and files above the configured limit", () => {
     assert.throws(
       () => validateImageBuffer(developmentConfig, "image/png", Buffer.from([0xff, 0xd8, 0xff])),

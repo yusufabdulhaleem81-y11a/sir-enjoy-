@@ -1432,7 +1432,7 @@ function MediaLibrary() {
     <div className="space-y-5">
       <Panel>
         <h2 className="font-serif text-xl">Upload an image</h2>
-        <p className="mt-1 text-sm text-[#786d64]">JPEG, PNG, WebP or AVIF. Maximum size is set by the server.</p>
+        <p className="mt-1 text-sm text-[#786d64]">Upload a JPEG/JPG, PNG, WebP or AVIF file up to 10 MB. Then select it from the media library in Profile; no image URL is needed.</p>
         {file && preview && <img className="mt-4 h-40 max-w-full rounded-xl object-contain" src={preview} alt={file.name} />}
         <form className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-end" onSubmit={upload}>
           <label className="block flex-1"><span className={adminStyles.label}>Image file</span><input className={adminStyles.input} type="file" accept="image/jpeg,image/png,image/webp,image/avif" required onChange={(event) => setFile(event.target.files?.[0] ?? null)} /></label>

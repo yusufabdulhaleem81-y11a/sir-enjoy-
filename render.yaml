@@ -35,4 +35,4 @@ services:
       - key: PASSWORD_COST
         value: "12"
       - key: UPLOAD_MAX_MB
-        value: "4"
+        value: "10"
