@@ -15,7 +15,9 @@ services:
       - key: DATABASE_URL
         sync: false
       - key: CORS_ORIGINS
-        value: https://your-project.vercel.app
+        value: https://sir-enjoy.vercel.app
+      - key: FRONTEND_URL
+        value: https://sir-enjoy.vercel.app
       - key: COOKIE_SECURE
         value: "true"
       - key: COOKIE_SAME_SITE
