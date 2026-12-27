@@ -18,6 +18,14 @@ services:
         value: https://sir-enjoy.vercel.app
       - key: FRONTEND_URL
         value: https://sir-enjoy.vercel.app
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false
+      - key: CLOUDINARY_FOLDER
+        value: sir-enjoy
       - key: COOKIE_SECURE
         value: "true"
       - key: COOKIE_SAME_SITE

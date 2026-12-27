@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { loadConfig } from "../src/config.js";
 import { createPasswordResetToken, hashPasswordResetToken } from "../src/auth.js";
-import { enquiryInput, forgotPasswordInput, resetPasswordInput, siteSettingsInput } from "../src/validation.js";
+import { contactInput, enquiryInput, forgotPasswordInput, resetPasswordInput, siteSettingsInput } from "../src/validation.js";
 import { validateImageBuffer } from "../src/storage.js";
 
 const developmentConfig = loadConfig({
@@ -36,6 +36,23 @@ describe("environment configuration", () => {
 });
 
 describe("public input validation", () => {
+  it("accepts Facebook as a contact social platform", () => {
+    const result = contactInput.safeParse({
+      heading: ["Let's connect", "professionally."],
+      invitation: "Contact me for professional enquiries.",
+      email: "owner@example.com",
+      emailSubject: "Portfolio enquiry",
+      note: "",
+      socials: [{
+        label: "Facebook",
+        href: "https://www.facebook.com/share/example",
+        icon: "facebook",
+        placeholder: false,
+      }],
+    });
+    assert.equal(result.success, true);
+  });
+
   it("accepts valid enquiries and rejects short messages and HTML", () => {
     const valid = enquiryInput.safeParse({
       fullName: "Ada Example",

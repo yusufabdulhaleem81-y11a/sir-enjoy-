@@ -158,7 +158,7 @@ export const contactInput = z
           .object({
             label: mediumText,
             href: externalUrl,
-            icon: z.enum(["linkedin", "x", "instagram", "youtube"]),
+            icon: z.enum(["linkedin", "x", "facebook", "instagram", "youtube"]),
             placeholder: z.boolean(),
           })
           .strict(),

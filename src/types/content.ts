@@ -75,7 +75,7 @@ export interface MediaItem {
   featured?: boolean;
 }
 
-export type SocialPlatform = "linkedin" | "x" | "instagram" | "youtube";
+export type SocialPlatform = "linkedin" | "x" | "facebook" | "instagram" | "youtube";
 
 export interface SocialLink {
   label: string;

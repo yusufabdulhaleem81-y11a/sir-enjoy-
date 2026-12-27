@@ -1,4 +1,4 @@
-import { Instagram, Linkedin, Youtube } from "lucide-react";
+import { Facebook, Instagram, Linkedin, Youtube } from "lucide-react";
 import type { SocialPlatform } from "../../types/content";
 
 /**
@@ -16,7 +16,13 @@ export function SocialIcon({
     return <XGlyph className={className} />;
   }
   const Icon =
-    platform === "linkedin" ? Linkedin : platform === "instagram" ? Instagram : Youtube;
+    platform === "linkedin"
+      ? Linkedin
+      : platform === "facebook"
+        ? Facebook
+        : platform === "instagram"
+          ? Instagram
+          : Youtube;
   return <Icon aria-hidden="true" className={className} strokeWidth={1.75} />;
 }
 

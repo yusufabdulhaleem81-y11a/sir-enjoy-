@@ -934,7 +934,7 @@ function SingleEditor({ kind }: { kind: "profile" | "contact" }) {
     { key: "socials", label: "Social links", kind: "repeater", itemFields: [
       { key: "label", label: "Platform name", kind: "text" },
       { key: "href", label: "Profile URL", kind: "text" },
-      { key: "icon", label: "Icon", kind: "select", options: ["linkedin", "x", "instagram", "youtube"] },
+      { key: "icon", label: "Icon", kind: "select", options: ["linkedin", "x", "facebook", "instagram", "youtube"] },
       { key: "placeholder", label: "Is this a placeholder link?", kind: "checkbox" },
     ] },
   ], [kind]);

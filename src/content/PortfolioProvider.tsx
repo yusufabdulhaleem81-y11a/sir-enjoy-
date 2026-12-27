@@ -181,7 +181,7 @@ function normalizeContent(bundle: Record<string, unknown>): PortfolioContent {
     ? contactData.socials.map(objectValue).map((item) => ({
         label: text(item.label, "Social"),
         href: text(item.href, "#"),
-        icon: categoryValue(item.icon, ["linkedin", "x", "instagram", "youtube"] as const, "linkedin"),
+        icon: categoryValue(item.icon, ["linkedin", "x", "facebook", "instagram", "youtube"] as const, "linkedin"),
         placeholder: item.placeholder === true,
       }))
     : [];

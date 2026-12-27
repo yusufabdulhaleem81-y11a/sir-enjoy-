@@ -12,9 +12,10 @@ The portfolio is managed through the authenticated CMS at `/admin`. The API and 
 ## Publishing workflow
 
 - **Profile** and **Contact information** are single records. Save a draft, preview privately, then publish the saved draft.
+- **Contact information** supports LinkedIn, X, Facebook, Instagram and YouTube links. Social links marked as placeholders are hidden from the public site.
 - **Career**, **Ventures**, **Achievements**, and **Media & publications** are collections. Create/edit records, save as drafts, preview, and publish when ready. Unpublishing hides an item without deleting it.
 - **Website settings** apply immediately and control SEO text, the concept notice, and visibility of the eight public sections.
-- **Media library** stores uploaded files in Cloudinary. Uploads are validated on the server. Select an uploaded image in a content form to associate it.
+- **Media library** stores uploaded files in Cloudinary. Configure `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY` and `CLOUDINARY_API_SECRET` on the backend to enable uploads. Uploads are validated on the server. Select an uploaded image in a content form to associate it.
 - **Enquiries** are private. Administrators can search, filter, read details, mark read/unread, update status, add private notes, and delete records.
 - **Activity history** records admin changes and enquiry events.
 
