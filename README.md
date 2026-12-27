@@ -88,7 +88,7 @@ Unit tests run without PostgreSQL. Set `TEST_DATABASE_URL` and `TEST_ADMIN_PASSW
 
 ## Configuration and integrations
 
-- Frontend: `VITE_API_URL` (public API URL ending with `/api/v1`).
+- Frontend: `VITE_API_URL=/api/v1` for Vercel; `vercel.json` proxies API requests to Render.
 - Backend: see [`backend/.env.example`](./backend/.env.example) for database, origin, cookie, rate-limit, upload, Cloudinary and SMTP variables.
 - Cloudinary uploads remain unavailable until all three server variables (`CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`) are configured.
 - SMTP is required for password-reset emails; enquiry email alerts are optional. Enquiries are stored first; no message is represented as delivered unless the SMTP provider accepts it.

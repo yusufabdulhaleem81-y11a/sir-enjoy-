@@ -27,9 +27,9 @@ Never commit the Supabase connection string or password.
 
 1. Import the repository in Vercel and select **Vite**. Keep the project root at the repository root.
 2. Set build command `npm run build` and output directory `dist`.
-3. Configure `VITE_API_URL` to the deployed API base, for example `https://sir-enjoy-api.onrender.com/api/v1`. This is a public URL, not a secret.
-4. `vercel.json` rewrites direct `/admin` and `/admin/` navigation to the SPA. Set the exact Vercel origin in the Render `CORS_ORIGINS` environment variable.
-5. Add a custom domain to Vercel and use a sibling API subdomain where possible (for example `www.example.com` and `api.example.com`) to reduce browser third-party-cookie restrictions.
+3. Set `VITE_API_URL=/api/v1`. `vercel.json` proxies `/api/*` requests to Render so admin session cookies stay same-origin in the browser; it also rewrites direct `/admin` and `/admin/` navigation to the SPA.
+4. Set the exact Vercel origin in the Render `CORS_ORIGINS` environment variable.
+5. Add a custom domain to Vercel if desired; the Vercel API rewrite continues to proxy requests to Render.
 
 ## Render backend
 
@@ -46,7 +46,7 @@ Set or verify the following environment values in Render:
 
 Never put database, Cloudinary, SMTP, or admin credentials into Vercel variables or frontend code.
 
-For cross-origin Vercel/Render hosting, production session cookies require HTTPS and `SameSite=None; Secure`; exact CORS and mutation-origin checks still apply. Custom domains under the same registrable domain are recommended because browser third-party-cookie blocking can prevent cookies between unrelated `vercel.app` and `onrender.com` sites.
+Production session cookies require HTTPS and `Secure`; exact CORS and mutation-origin checks still apply. The same-origin Vercel API rewrite avoids relying on third-party cookies between unrelated `vercel.app` and `onrender.com` sites.
 
 ## First administrator
 
