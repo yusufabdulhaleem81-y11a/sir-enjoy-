@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { loadConfig } from "../src/config.js";
 import { createPasswordResetToken, hashPasswordResetToken } from "../src/auth.js";
-import { contactInput, enquiryInput, forgotPasswordInput, resetPasswordInput, siteSettingsInput } from "../src/validation.js";
+import { changePasswordInput, contactInput, enquiryInput, forgotPasswordInput, resetPasswordInput, siteSettingsInput } from "../src/validation.js";
 import { validateImageBuffer } from "../src/storage.js";
 
 const developmentConfig = loadConfig({
@@ -107,6 +107,17 @@ describe("public input validation", () => {
 });
 
 describe("password reset", () => {
+  it("requires letters and numbers when changing an admin password", () => {
+    assert.equal(
+      changePasswordInput.safeParse({ currentPassword: "current", newPassword: "lettersOnly" }).success,
+      false,
+    );
+    assert.equal(
+      changePasswordInput.safeParse({ currentPassword: "current", newPassword: "letters1234" }).success,
+      true,
+    );
+  });
+
   it("normalizes reset request emails and rejects invalid addresses", () => {
     assert.deepEqual(forgotPasswordInput.parse({ email: "  ADMIN@example.com " }), {
       email: "admin@example.com",

@@ -7,6 +7,8 @@ import {
   Building2,
   Camera,
   Check,
+  Eye,
+  EyeOff,
   FileText,
   LayoutDashboard,
   LogOut,
@@ -1476,6 +1478,8 @@ function AccountSettings({ identity }: { identity: AdminIdentity }) {
   const [displayName, setDisplayName] = useState(identity.displayName);
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
+  const [showCurrentPassword, setShowCurrentPassword] = useState(false);
+  const [showNewPassword, setShowNewPassword] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
@@ -1514,9 +1518,16 @@ function AccountSettings({ identity }: { identity: AdminIdentity }) {
       });
       setCurrentPassword("");
       setNewPassword("");
+      setShowCurrentPassword(false);
+      setShowNewPassword(false);
       setNotice(`Password changed. ${result.revokedSessions} other session(s) were signed out.`);
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : "Could not change the password.");
+      if (reason instanceof ApiError) {
+        const details = Object.entries(reason.details ?? {}).map(([field, message]) => `${field}: ${message}`);
+        setError(details.length > 0 ? `${reason.message}: ${details.join("; ")}` : reason.message);
+      } else {
+        setError(reason instanceof Error ? reason.message : "Could not change the password.");
+      }
     } finally {
       setBusy(false);
     }
@@ -1549,8 +1560,36 @@ function AccountSettings({ identity }: { identity: AdminIdentity }) {
         <h2 className="font-serif text-xl">Change password</h2>
         <p className="mt-2 text-sm text-[#786d64]">Use at least 10 characters and include both letters and numbers.</p>
         <form className="mt-5 space-y-4" onSubmit={changePassword}>
-          <label className="block"><span className={adminStyles.label}>Current password</span><input className={adminStyles.input} type="password" autoComplete="current-password" required value={currentPassword} onChange={(event) => setCurrentPassword(event.target.value)} /></label>
-          <label className="block"><span className={adminStyles.label}>New password</span><input className={adminStyles.input} type="password" autoComplete="new-password" minLength={10} required value={newPassword} onChange={(event) => setNewPassword(event.target.value)} /></label>
+          <label className="block">
+            <span className={adminStyles.label}>Current password</span>
+            <span className="relative block">
+              <input className={`${adminStyles.input} pr-11`} type={showCurrentPassword ? "text" : "password"} autoComplete="current-password" maxLength={200} required value={currentPassword} onChange={(event) => setCurrentPassword(event.target.value)} />
+              <button
+                type="button"
+                className="absolute inset-y-0 right-2 grid w-8 place-items-center text-[#786d64] hover:text-[#3a2418]"
+                aria-label={showCurrentPassword ? "Hide current password" : "Show current password"}
+                aria-pressed={showCurrentPassword}
+                onClick={() => setShowCurrentPassword((visible) => !visible)}
+              >
+                {showCurrentPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+              </button>
+            </span>
+          </label>
+          <label className="block">
+            <span className={adminStyles.label}>New password</span>
+            <span className="relative block">
+              <input className={`${adminStyles.input} pr-11`} type={showNewPassword ? "text" : "password"} autoComplete="new-password" minLength={10} maxLength={200} required value={newPassword} onChange={(event) => setNewPassword(event.target.value)} />
+              <button
+                type="button"
+                className="absolute inset-y-0 right-2 grid w-8 place-items-center text-[#786d64] hover:text-[#3a2418]"
+                aria-label={showNewPassword ? "Hide new password" : "Show new password"}
+                aria-pressed={showNewPassword}
+                onClick={() => setShowNewPassword((visible) => !visible)}
+              >
+                {showNewPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+              </button>
+            </span>
+          </label>
           <button className={adminStyles.button} type="submit" disabled={busy}>Update password</button>
         </form>
       </Panel>

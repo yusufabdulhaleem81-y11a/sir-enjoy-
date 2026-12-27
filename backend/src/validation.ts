@@ -233,7 +233,7 @@ export const changePasswordInput = z
       .string()
       .min(10, "New password must be at least 10 characters")
       .max(200)
-      .refine((v) => /[a-z]/i.test(v) && /[0-9]/, "Include letters and numbers"),
+      .refine((v) => /[a-z]/i.test(v) && /[0-9]/.test(v), "Include letters and numbers"),
   })
   .strict();
 
