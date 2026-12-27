@@ -23,6 +23,6 @@ The current implementation test commands and database prerequisites are document
 - Log in, edit and publish a profile field, verify the public site refreshes from the published bundle.
 - Submit an enquiry from the public contact form, then locate it in admin, mark it read, add a private note and update its status.
 - Verify unauthenticated requests cannot read admin settings, account, media, activity, content drafts or enquiries.
-- Check Render health/database readiness, Vercel direct `/admin` navigation, production CORS and secure cookie behavior using HTTPS.
+- Check Supabase database readiness, Render API health, Vercel direct `/admin` navigation, production CORS and secure cookie behavior using HTTPS.
 
 See the testing guide for current environment availability and commands.

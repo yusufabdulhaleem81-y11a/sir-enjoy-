@@ -13,9 +13,7 @@ services:
       - key: HOST
         value: 0.0.0.0
       - key: DATABASE_URL
-        fromDatabase:
-          name: sir-enjoy-db
-          property: connectionString
+        sync: false
       - key: CORS_ORIGINS
         value: https://your-project.vercel.app
       - key: COOKIE_SECURE
@@ -28,9 +26,3 @@ services:
         value: "12"
       - key: UPLOAD_MAX_MB
         value: "4"
-
-databases:
-  - name: sir-enjoy-db
-    databaseName: sir_enjoy
-    user: sir_enjoy
-    plan: basic-256mb

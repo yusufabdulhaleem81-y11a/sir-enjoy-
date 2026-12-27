@@ -1,23 +1,27 @@
 # Deployment preparation
 
-## Railway deployment
+## Supabase PostgreSQL
 
-The repository includes `railway.json` at the frontend root and in `backend/` for two Railway services. Railpack installs dependencies before running the build command, so the build commands only run the project build; do not run `npm ci` again in the build command.
+The application uses standard PostgreSQL. Supabase replaces the hosted database provider; it does not replace the Node.js/Fastify API.
 
-1. Create a PostgreSQL database in the Railway project.
-2. Create the API service with **root directory** `backend`, and connect `DATABASE_URL` to the PostgreSQL variable reference.
-3. Set `NODE_ENV=production`, `COOKIE_SECURE=true`, `COOKIE_SAME_SITE=none`, `TRUST_PROXY=true`, `PASSWORD_COST=12`, and `CORS_ORIGINS` to the exact frontend Railway domain(s).
-4. Create the frontend service with **root directory** the repository root.
-5. Set `VITE_API_URL=https://<api-domain>/api/v1` on the frontend service.
-6. Redeploy both services after adding the final domains.
-7. Use the backend Railway shell to run migrations and create the first owner:
+1. Create a Supabase project in the intended region.
+2. Open **Project Settings > Database** and copy a pooled connection string. Prefer the transaction pooler for serverless-style clients; use IPv6-capable/direct access only when the API host supports it.
+3. Replace the placeholder password in the connection string and set it as `DATABASE_URL` on the Render API service.
+4. Apply the migrations before or while starting the API:
 
    ```sh
-   npm run migrate
-   npm run admin:create -- --email owner@example.com --name "Site Owner"
+   cd backend
+   DATABASE_URL='postgresql://...' npm run migrate
    ```
 
-The first administrator password must be entered in the Railway shell prompt; never put it in a repository or deployment command.
+   The API also applies pending migrations at startup.
+5. Use the same `DATABASE_URL` to create the first owner:
+
+   ```sh
+   DATABASE_URL='postgresql://...' npm run admin:create -- --email owner@example.com --name "Site Owner"
+   ```
+
+Never commit the Supabase connection string or password.
 
 ## Vercel frontend
 
@@ -27,20 +31,20 @@ The first administrator password must be entered in the Railway shell prompt; ne
 4. `vercel.json` rewrites direct `/admin` and `/admin/` navigation to the SPA. Set the exact Vercel origin in the Render `CORS_ORIGINS` environment variable.
 5. Add a custom domain to Vercel and use a sibling API subdomain where possible (for example `www.example.com` and `api.example.com`) to reduce browser third-party-cookie restrictions.
 
-## Render backend and PostgreSQL
+## Render backend
 
-`render.yaml` describes the Fastify service, a Render PostgreSQL database, and the health-check path. Review the blueprint and choose the desired plan/region before applying it (a persistent PostgreSQL plan is required for production; free web services may sleep). Render runs `npm ci && npm run build`, then `npm start`; the API applies pending migrations at startup.
+`render.yaml` describes the Fastify service and the health-check path. It intentionally does not provision a Render database. The API connects to Supabase through `DATABASE_URL`. Render runs `npm ci && npm run build`, then `npm start`; the API applies pending migrations at startup.
 
 Set or verify the following environment values in Render:
 
-- `DATABASE_URL`: provided by the Render database blueprint.
+- `DATABASE_URL`: the Supabase PostgreSQL pooled or direct connection string.
 - `NODE_ENV=production`, `COOKIE_SECURE=true`, `COOKIE_SAME_SITE=none`, `TRUST_PROXY=true`, `PASSWORD_COST=12`.
 - `CORS_ORIGINS`: comma-separated exact production frontend origins only; remove the example domain.
 - For media uploads: `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`, optionally `CLOUDINARY_FOLDER`.
 - For password-reset email and optional enquiry notifications: `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, optional `SMTP_USER`/`SMTP_PASS`, and `EMAIL_FROM`. Set `FRONTEND_URL` to the exact public site URL so reset links open the deployed admin page.
 - `ENQUIRY_NOTIFICATION_EMAIL` is only required for enquiry alerts; it is not used for password resets.
 
-Use Render's private database connection string when the API and database share a region. Never put database, Cloudinary, SMTP, or admin credentials into Vercel variables or frontend code.
+Never put database, Cloudinary, SMTP, or admin credentials into Vercel variables or frontend code.
 
 For cross-origin Vercel/Render hosting, production session cookies require HTTPS and `SameSite=None; Secure`; exact CORS and mutation-origin checks still apply. Custom domains under the same registrable domain are recommended because browser third-party-cookie blocking can prevent cookies between unrelated `vercel.app` and `onrender.com` sites.
 
@@ -52,4 +56,4 @@ After creating the admin, remove any temporary provisioning environment variable
 
 ## Deployment status
 
-This repository contains deployment configuration and instructions only. No Vercel or Render deployment has been run or verified.
+This repository contains deployment configuration and instructions only. No Supabase, Vercel or Render deployment has been run or verified.

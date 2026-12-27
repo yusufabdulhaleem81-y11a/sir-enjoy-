@@ -6,9 +6,9 @@ import { request as proxyHttpRequest } from "node:http";
 
 const root = resolve(process.cwd(), "dist");
 const port = Number(process.env.PORT || 4173);
-const apiUpstream = new URL(
-  process.env.API_UPSTREAM || "https://sir-enjoy-production.up.railway.app",
-);
+const apiUpstream = process.env.API_UPSTREAM
+  ? new URL(process.env.API_UPSTREAM)
+  : null;
 const mimeTypes = {
   ".html": "text/html; charset=utf-8",
   ".js": "text/javascript; charset=utf-8",
@@ -28,6 +28,11 @@ const mimeTypes = {
 createServer(async (request, response) => {
   const pathname = new URL(request.url || "/", "http://localhost").pathname;
   if (pathname === "/api" || pathname.startsWith("/api/")) {
+    if (!apiUpstream) {
+      response.writeHead(503, { "Content-Type": "application/json; charset=utf-8" });
+      response.end(JSON.stringify({ error: { code: "api_not_configured", message: "API_UPSTREAM is not configured" } }));
+      return;
+    }
     const proxy = apiUpstream.protocol === "https:" ? proxyRequest : proxyHttpRequest;
     const upstreamRequest = proxy(
       {

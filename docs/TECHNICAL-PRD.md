@@ -9,9 +9,9 @@
 | API | Node.js + TypeScript, Fastify REST API (`/api/v1`) |
 | Database | PostgreSQL with forward-only SQL migrations |
 | Image storage | Cloudinary, through authenticated server-side upload |
-| Deployment targets | Vercel frontend, Render API and PostgreSQL |
+| Deployment targets | Vercel frontend, Render API, Supabase PostgreSQL |
 
-No Next.js, Supabase, Firebase or alternative backend framework is used.
+No Next.js, Firebase or alternative backend framework is used. Supabase provides managed PostgreSQL only; the application does not use Supabase Auth or client-side database access.
 
 ## Architecture
 
@@ -37,7 +37,7 @@ The existing editorial layout, palette, reveal choreography and anchor navigatio
 
 ## Hosting
 
-Vercel builds `dist/`; `vercel.json` supports direct `/admin` access. Render builds and runs the API, applies SQL migrations on startup, provisions PostgreSQL, and checks `/api/v1/health`. Production requires exact frontend origins, HTTPS, Cloudinary credentials for uploads, and optional SMTP credentials for email alerts. See [Deployment](./DEPLOYMENT.md).
+Vercel builds `dist/`; `vercel.json` supports direct `/admin` access. Render builds and runs the API, applies SQL migrations on startup, and checks `/api/v1/health`. Supabase provides the production PostgreSQL database through `DATABASE_URL`. Production requires exact frontend origins, HTTPS, Cloudinary credentials for uploads, and optional SMTP credentials for email alerts. See [Deployment](./DEPLOYMENT.md).
 
 ## Known environment-dependent items
 

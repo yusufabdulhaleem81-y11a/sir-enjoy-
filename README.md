@@ -12,7 +12,7 @@ A Futuristic Executive Luxury portfolio concept for Sir Enjoy. The project keeps
 | Backend | Node.js, TypeScript, Fastify REST API |
 | Database | PostgreSQL with SQL migrations |
 | Media | Server-validated uploads to Cloudinary |
-| Deployment targets | Vercel (frontend), Render (API + PostgreSQL) |
+| Deployment targets | Vercel (frontend), Render (API), Supabase (PostgreSQL) |
 
 ## Project layout
 
@@ -96,9 +96,9 @@ Unit tests run without PostgreSQL. Set `TEST_DATABASE_URL` and `TEST_ADMIN_PASSW
 
 ## Deployment
 
-Deployment configuration and instructions are in [`docs/DEPLOYMENT.md`](./docs/DEPLOYMENT.md), with `render.yaml` for the Render API/database blueprint and `vercel.json` for direct `/admin` SPA navigation. Configure production API origin, exact CORS origins, HTTPS cookie settings, Cloudinary and SMTP credentials in the hosting providers' environment settings.
+Deployment configuration and instructions are in [`docs/DEPLOYMENT.md`](./docs/DEPLOYMENT.md), with `render.yaml` for the Render API blueprint and `vercel.json` for direct `/admin` SPA navigation. Supabase provides the production PostgreSQL database. Configure the Supabase connection string, production API origin, exact CORS origins, HTTPS cookie settings, Cloudinary and SMTP credentials in the hosting providers' environment settings.
 
-No deployment has been run or verified from this workspace.
+No hosted deployment has been run or verified from this workspace.
 
 ## Documentation
 

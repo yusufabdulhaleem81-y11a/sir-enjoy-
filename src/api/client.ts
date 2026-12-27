@@ -1,6 +1,6 @@
 /**
  * API base URL. VITE_API_URL may be an absolute URL (production deployment,
- * e.g. the Render backend origin) or a path prefix for same-origin/dev proxy
+ * e.g. the hosted Fastify backend origin) or a path prefix for same-origin/dev proxy
  * setups; it defaults to "/api/v1".
  */
 const configuredApiUrl = (import.meta.env.VITE_API_URL || "/api/v1").replace(/\/+$/, "");
